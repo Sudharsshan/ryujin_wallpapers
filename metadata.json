@@ -1,0 +1,7 @@
+{
+  "name": "Ryujin Wallpapers",
+  "description": "High-resolution RPG & anime wallpaper platform powered by live Sanity CMS studio dataset with multi-resolution downloading and real-time GROQ filtering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
