@@ -1,6 +1,5 @@
 import React from 'react';
 import { SANITY_GAMES, GameOption } from '../models/game_categories';
-import { Sparkles, ShieldAlert, Zap, Sword, Compass, Building2, Trees, Shapes } from 'lucide-react';
 import { useTheme } from './ThemeContext';
 
 interface GameSelectorProps {
@@ -16,20 +15,6 @@ export const GameSelector: React.FC<GameSelectorProps> = ({
 }) => {
   const { isDark } = useTheme();
 
-  const getIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Compass': return <Compass className="w-4 h-4" />;
-      case 'Building2': return <Building2 className="w-4 h-4" />;
-      case 'Trees': return <Trees className="w-4 h-4" />;
-      case 'Shapes': return <Shapes className="w-4 h-4" />;
-      case 'ShieldAlert': return <ShieldAlert className="w-4 h-4" />;
-      case 'Zap': return <Zap className="w-4 h-4" />;
-      case 'Sword': return <Sword className="w-4 h-4" />;
-      case 'Sparkles':
-      default: return <Sparkles className="w-4 h-4" />;
-    }
-  };
-
   return (
     <div className="w-full overflow-x-auto no-scrollbar py-2">
       <div className="flex items-center gap-2 min-w-max px-0.5">
@@ -44,22 +29,14 @@ export const GameSelector: React.FC<GameSelectorProps> = ({
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all duration-150 backdrop-blur-md border cursor-pointer text-xs font-medium ${
                 isSelected
                   ? isDark
-                    ? "bg-blue-950/70 text-blue-100 border-blue-500/50 shadow-xs shadow-blue-950"
-                    : "bg-blue-50/90 text-blue-900 border-blue-300 shadow-xs"
+                    ? "bg-pink-950/70 text-pink-100 border-pink-500/60 shadow-xs shadow-pink-950/40"
+                    : "bg-pink-100 text-pink-950 border-pink-300 shadow-xs"
                   : isDark
-                    ? "bg-slate-900/60 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200"
-                    : "bg-white/80 text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900"
+                    ? "bg-[#1f0e1a]/60 text-pink-200/70 border-pink-950/60 hover:border-pink-800/60 hover:text-pink-100 hover:bg-[#2a1324]/70"
+                    : "bg-white/85 text-pink-900/70 border-pink-200/70 hover:border-pink-300 hover:text-pink-950 hover:bg-pink-50/60"
               }`}
             >
-              <span className={
-                isSelected 
-                  ? (isDark ? "text-pink-300" : "text-pink-600") 
-                  : (isDark ? "text-slate-500" : "text-slate-400")
-              }>
-                {getIcon(game.iconName)}
-              </span>
-
-              {/* Clean Game Name without any slug or tag tags */}
+              {/* Clean Game Name without any icon or extra tags */}
               <span className="leading-none whitespace-nowrap">{game.title}</span>
 
               {/* Wallpaper Count Badge */}
@@ -67,11 +44,11 @@ export const GameSelector: React.FC<GameSelectorProps> = ({
                 className={`ml-1 text-[10px] px-1.5 py-0.5 rounded-full font-mono border ${
                   isSelected
                     ? isDark
-                      ? "bg-blue-900/60 text-pink-300 border-blue-700/60"
-                      : "bg-blue-100 text-pink-700 border-blue-200"
+                      ? "bg-pink-900/60 text-pink-200 border-pink-700/60"
+                      : "bg-pink-200 text-pink-800 border-pink-300"
                     : isDark
-                      ? "bg-slate-950/80 text-slate-500 border-slate-800"
-                      : "bg-slate-100 text-slate-500 border-slate-200"
+                      ? "bg-[#140811]/80 text-pink-300/60 border-pink-950"
+                      : "bg-pink-50/80 text-pink-600/70 border-pink-200/60"
                 }`}
               >
                 {count}

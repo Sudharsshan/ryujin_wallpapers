@@ -50,40 +50,40 @@ export const CustomDropDownMenu: React.FC<CustomDropDownMenuProps> = ({
     <div className="relative inline-block text-left" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 backdrop-blur-md border cursor-pointer ${
+        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 backdrop-blur-md cursor-pointer ${
           isOpen
             ? isDark
-              ? "bg-blue-950/70 text-blue-200 border-blue-500/50 shadow-sm"
-              : "bg-blue-50 text-blue-800 border-blue-300 shadow-sm"
+              ? "bg-[#172856] text-blue-100 shadow-[0_0_15px_rgba(59,130,246,0.3)] ring-1 ring-blue-400/40"
+              : "bg-pink-200/80 text-pink-950 shadow-[0_0_12px_rgba(244,114,182,0.3)] ring-1 ring-pink-400/40"
             : isDark
-              ? "bg-slate-900/60 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-slate-100"
-              : "bg-white/80 text-slate-700 border-slate-200 hover:border-slate-300 hover:text-slate-900"
+              ? "bg-[#0b1736]/80 text-blue-200 shadow-[0_0_10px_rgba(11,23,54,0.4)] ring-1 ring-blue-500/15 hover:ring-blue-400/35 hover:bg-[#12234e] hover:text-white"
+              : "bg-white/70 text-pink-950/90 shadow-[0_0_10px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 hover:bg-pink-100/60 hover:text-pink-950"
         }`}
       >
-        {icon && <span className={isDark ? "text-blue-400" : "text-blue-600"}>{icon}</span>}
+        {icon && <span className={isDark ? "text-blue-400" : "text-pink-600"}>{icon}</span>}
         <span className="truncate max-w-[140px] sm:max-w-[180px]">
           {selectedOption ? selectedOption.label : label}
         </span>
         <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 ${
           isOpen 
-            ? `rotate-180 ${isDark ? "text-pink-400" : "text-pink-600"}` 
-            : (isDark ? "text-slate-500" : "text-slate-400")
+            ? "rotate-180 text-blue-400" 
+            : (isDark ? "text-blue-400/60" : "text-pink-500/60")
         }`} />
       </button>
 
       {isOpen && (
         <div
-          className={`absolute z-50 mt-2 w-60 sm:w-64 rounded-2xl backdrop-blur-xl border p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 duration-100 ${
+          className={`absolute z-50 mt-2 w-60 sm:w-64 rounded-2xl backdrop-blur-2xl p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 duration-150 ${
             isDark
-              ? "bg-[#0f1523]/95 border-slate-800 shadow-2xl shadow-black/40"
-              : "bg-white/95 border-slate-200 shadow-xl shadow-slate-200/50"
+              ? "bg-[#091430]/95 shadow-[0_0_30px_rgba(3,7,18,0.8)] ring-1 ring-blue-400/20 text-blue-100"
+              : "bg-white/95 shadow-[0_0_25px_rgba(244,114,182,0.25)] ring-1 ring-pink-300/40 text-pink-950"
           } ${align === 'right' ? "right-0" : "left-0"}`}
         >
           {title && (
-            <div className={`px-3 py-1.5 text-[10px] uppercase tracking-wider font-mono border-b mb-1 ${
+            <div className={`px-3 py-1.5 text-[10px] uppercase tracking-wider font-mono mb-1 ${
               isDark 
-                ? "text-slate-500 border-slate-800/80" 
-                : "text-slate-400 border-slate-100"
+                ? "text-blue-400/50" 
+                : "text-pink-900/40"
             }`}>
               {title}
             </div>

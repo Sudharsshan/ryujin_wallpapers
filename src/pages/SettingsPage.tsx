@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { SANITY_CONFIG } from '../misllaneous/sanity_service';
-import { SoundEffects } from '../widgets/SoundEffects';
 import { useTheme } from '../widgets/ThemeContext';
 import { LiquidGlassButton } from '../widgets/LiquidGlassButton';
 import {
@@ -10,14 +9,10 @@ import {
   CheckCircle2,
   Copy,
   Server,
-  Code,
   ShieldCheck,
-  Volume2,
-  VolumeX,
   Sun,
   Moon,
-  Trash2,
-  Info
+  Trash2
 } from 'lucide-react';
 
 interface SettingsPageProps {
@@ -36,19 +31,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   favoritesCount
 }) => {
   const { isDark, toggleTheme } = useTheme();
-  const [isMuted, setIsMuted] = useState(SoundEffects.getMuted());
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const handleCopy = (text: string, fieldKey: string) => {
     navigator.clipboard.writeText(text);
     setCopiedField(fieldKey);
     setTimeout(() => setCopiedField(null), 2000);
-  };
-
-  const handleToggleAudio = () => {
-    const muted = SoundEffects.toggleMute();
-    setIsMuted(muted);
-    if (!muted) SoundEffects.playClick();
   };
 
   const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -61,35 +49,39 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Settings Header */}
       <div>
         <h1 className={`text-2xl sm:text-3xl font-serif font-bold tracking-tight ${
-          isDark ? "text-slate-100" : "text-slate-900"
+          isDark ? "text-blue-50" : "text-pink-950"
         }`}>
           Settings & Configuration
         </h1>
         <p className={`text-xs sm:text-sm mt-1 leading-relaxed ${
-          isDark ? "text-slate-400" : "text-slate-600"
+          isDark ? "text-blue-200/70" : "text-pink-900/70"
         }`}>
           Manage live Sanity CMS database connections, API endpoints, CORS origins, and app preferences.
         </p>
       </div>
 
       {/* Section 1: Sanity Studio & Database Configuration */}
-      <div className={`rounded-2xl border p-5 sm:p-6 backdrop-blur-md transition-colors ${
-        isDark ? "bg-[#0f1526]/75 border-slate-800/80" : "bg-white/85 border-slate-200/90 shadow-xs"
+      <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
+        isDark 
+          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b gap-4 border-slate-800/60">
+        <div className={`flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b gap-4 ${
+          isDark ? "border-blue-900/30" : "border-pink-200/40"
+        }`}>
           <div className="flex items-center gap-3">
-            <div className={`p-3 rounded-2xl border ${
-              isDark ? "bg-blue-950/60 text-blue-300 border-blue-800/60" : "bg-blue-50 text-blue-700 border-blue-200"
+            <div className={`p-3 rounded-2xl ${
+              isDark ? "bg-[#112352] text-blue-300 ring-1 ring-blue-400/20" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
             }`}>
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h2 className={`font-serif font-bold text-base ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+              <h2 className={`font-serif font-bold text-base ${isDark ? "text-blue-50" : "text-pink-950"}`}>
                 Sanity CMS Database
               </h2>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className={`text-xs font-mono ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                <span className={`text-xs font-mono ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
                   Connected • {totalWallpapersCount} Published Wallpapers
                 </span>
               </div>
@@ -121,56 +113,56 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         {/* Database Parameters Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5">
-          <div className={`p-3.5 rounded-xl border ${
-            isDark ? "bg-slate-950/60 border-slate-800" : "bg-slate-50/80 border-slate-200"
+          <div className={`p-3.5 rounded-2xl ${
+            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
-            <span className={`text-[11px] font-mono uppercase block mb-1 ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+            <span className={`text-[11px] font-mono uppercase block mb-1 ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
               Project ID
             </span>
             <div className="flex items-center justify-between font-mono text-sm font-semibold">
-              <span className={isDark ? "text-blue-300" : "text-blue-700"}>{SANITY_CONFIG.projectId}</span>
+              <span className={isDark ? "text-blue-200" : "text-pink-900"}>{SANITY_CONFIG.projectId}</span>
               <button
                 onClick={() => handleCopy(SANITY_CONFIG.projectId, 'projectId')}
                 className="opacity-70 hover:opacity-100 cursor-pointer p-1"
                 title="Copy Project ID"
               >
-                {copiedField === 'projectId' ? <CheckCircle2 className="w-3.5 h-3.5 text-pink-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'projectId' ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
-          <div className={`p-3.5 rounded-xl border ${
-            isDark ? "bg-slate-950/60 border-slate-800" : "bg-slate-50/80 border-slate-200"
+          <div className={`p-3.5 rounded-2xl ${
+            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
-            <span className={`text-[11px] font-mono uppercase block mb-1 ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+            <span className={`text-[11px] font-mono uppercase block mb-1 ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
               Dataset
             </span>
             <div className="flex items-center justify-between font-mono text-sm font-semibold">
-              <span className={isDark ? "text-pink-300" : "text-pink-700"}>{SANITY_CONFIG.dataset}</span>
+              <span className={isDark ? "text-blue-300" : "text-pink-800"}>{SANITY_CONFIG.dataset}</span>
               <button
                 onClick={() => handleCopy(SANITY_CONFIG.dataset, 'dataset')}
                 className="opacity-70 hover:opacity-100 cursor-pointer p-1"
                 title="Copy Dataset"
               >
-                {copiedField === 'dataset' ? <CheckCircle2 className="w-3.5 h-3.5 text-pink-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'dataset' ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
-          <div className={`p-3.5 rounded-xl border ${
-            isDark ? "bg-slate-950/60 border-slate-800" : "bg-slate-50/80 border-slate-200"
+          <div className={`p-3.5 rounded-2xl ${
+            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
-            <span className={`text-[11px] font-mono uppercase block mb-1 ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+            <span className={`text-[11px] font-mono uppercase block mb-1 ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
               API Version
             </span>
             <div className="flex items-center justify-between font-mono text-sm font-semibold">
-              <span className={isDark ? "text-slate-200" : "text-slate-800"}>v{SANITY_CONFIG.apiVersion}</span>
+              <span className={isDark ? "text-blue-100" : "text-pink-950"}>v{SANITY_CONFIG.apiVersion}</span>
               <button
                 onClick={() => handleCopy(SANITY_CONFIG.apiVersion, 'apiVersion')}
                 className="opacity-70 hover:opacity-100 cursor-pointer p-1"
                 title="Copy API Version"
               >
-                {copiedField === 'apiVersion' ? <CheckCircle2 className="w-3.5 h-3.5 text-pink-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'apiVersion' ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
@@ -178,20 +170,24 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       </div>
 
       {/* Section 2: Endpoints & Query Engine */}
-      <div className={`rounded-2xl border p-5 sm:p-6 backdrop-blur-md transition-colors ${
-        isDark ? "bg-[#0f1526]/75 border-slate-800/80" : "bg-white/85 border-slate-200/90 shadow-xs"
+      <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
+        isDark 
+          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
-        <div className="flex items-center gap-3 pb-4 border-b border-slate-800/60">
-          <div className={`p-3 rounded-2xl border ${
-            isDark ? "bg-pink-950/60 text-pink-300 border-pink-800/60" : "bg-pink-50 text-pink-700 border-pink-200"
+        <div className={`flex items-center gap-3 pb-4 border-b ${
+          isDark ? "border-blue-900/30" : "border-pink-200/40"
+        }`}>
+          <div className={`p-3 rounded-2xl ${
+            isDark ? "bg-[#112352] text-blue-300 ring-1 ring-blue-400/20" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
           }`}>
             <Server className="w-5 h-5" />
           </div>
           <div>
-            <h2 className={`font-serif font-bold text-base ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+            <h2 className={`font-serif font-bold text-base ${isDark ? "text-blue-50" : "text-pink-950"}`}>
               Endpoints & Asset CDN
             </h2>
-            <p className={`text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+            <p className={`text-xs ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
               Realtime GROQ queries and image transformation routes
             </p>
           </div>
@@ -199,35 +195,35 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         <div className="space-y-3 pt-4 font-mono text-xs">
           <div>
-            <span className={`text-[11px] block mb-1 uppercase ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+            <span className={`text-[11px] block mb-1 uppercase ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
               GROQ Query Endpoint
             </span>
-            <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
-              isDark ? "bg-slate-950/60 border-slate-800 text-slate-300" : "bg-slate-50 border-slate-200 text-slate-800"
+            <div className={`flex items-center justify-between p-3 rounded-2xl ${
+              isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10 text-blue-200" : "bg-pink-50/70 ring-1 ring-pink-200/50 text-pink-900"
             }`}>
               <span className="truncate pr-2">{queryEndpoint}</span>
               <button
                 onClick={() => handleCopy(queryEndpoint, 'queryEndpoint')}
                 className="opacity-70 hover:opacity-100 cursor-pointer shrink-0"
               >
-                {copiedField === 'queryEndpoint' ? <CheckCircle2 className="w-3.5 h-3.5 text-pink-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'queryEndpoint' ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
           <div>
-            <span className={`text-[11px] block mb-1 uppercase ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+            <span className={`text-[11px] block mb-1 uppercase ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
               Sanity CDN Asset URL
             </span>
-            <div className={`flex items-center justify-between p-2.5 rounded-xl border ${
-              isDark ? "bg-slate-950/60 border-slate-800 text-slate-300" : "bg-slate-50 border-slate-200 text-slate-800"
+            <div className={`flex items-center justify-between p-3 rounded-2xl ${
+              isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10 text-blue-200" : "bg-pink-50/70 ring-1 ring-pink-200/50 text-pink-900"
             }`}>
               <span className="truncate pr-2">{cdnImageBase}</span>
               <button
                 onClick={() => handleCopy(cdnImageBase, 'cdnImageBase')}
                 className="opacity-70 hover:opacity-100 cursor-pointer shrink-0"
               >
-                {copiedField === 'cdnImageBase' ? <CheckCircle2 className="w-3.5 h-3.5 text-pink-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'cdnImageBase' ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
@@ -235,79 +231,84 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       </div>
 
       {/* Section 3: CORS Configuration Helper */}
-      <div className={`rounded-2xl border p-5 sm:p-6 backdrop-blur-md transition-colors ${
-        isDark ? "bg-[#0f1526]/75 border-slate-800/80" : "bg-white/85 border-slate-200/90 shadow-xs"
+      <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
+        isDark 
+          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
-        <div className="flex items-center gap-3 pb-4 border-b border-slate-800/60">
-          <div className={`p-3 rounded-2xl border ${
-            isDark ? "bg-blue-950/60 text-blue-300 border-blue-800/60" : "bg-blue-50 text-blue-700 border-blue-200"
+        <div className={`flex items-center gap-3 pb-4 border-b ${
+          isDark ? "border-blue-900/30" : "border-pink-200/40"
+        }`}>
+          <div className={`p-3 rounded-2xl ${
+            isDark ? "bg-[#112352] text-blue-300 ring-1 ring-blue-400/20" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
           }`}>
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h2 className={`font-serif font-bold text-base ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+            <h2 className={`font-serif font-bold text-base ${isDark ? "text-blue-50" : "text-pink-950"}`}>
               CORS Origins (Sanity Studio Project)
             </h2>
-            <p className={`text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+            <p className={`text-xs ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
               Origins allowed to query the Sanity Content Lake
             </p>
           </div>
         </div>
 
         <div className="pt-4 space-y-3 text-xs">
-          <p className={isDark ? "text-slate-300" : "text-slate-600"}>
+          <p className={isDark ? "text-blue-200/80" : "text-pink-900/80"}>
             To ensure live queries function without browser CORS blocks, ensure your active preview URL is listed under Sanity Project Settings → API → CORS Origins.
           </p>
 
-          <div className={`p-3 rounded-xl border font-mono flex items-center justify-between ${
-            isDark ? "bg-slate-950/60 border-slate-800" : "bg-slate-50 border-slate-200"
+          <div className={`p-3.5 rounded-2xl font-mono flex items-center justify-between ${
+            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
             <div>
-              <span className={`text-[10px] uppercase block ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+              <span className={`text-[10px] uppercase block ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
                 Current Application Origin
               </span>
-              <span className={isDark ? "text-blue-300" : "text-blue-700"}>{currentOrigin}</span>
+              <span className={isDark ? "text-blue-200" : "text-pink-800"}>{currentOrigin}</span>
             </div>
             <button
               onClick={() => handleCopy(currentOrigin, 'origin')}
-              className="p-1.5 rounded-lg border border-slate-700 hover:border-slate-500 cursor-pointer"
+              className={`p-1.5 rounded-xl cursor-pointer ${
+                isDark ? "bg-[#10224e] text-blue-300 ring-1 ring-blue-500/20 hover:ring-blue-400/40" : "bg-pink-100 text-pink-800 ring-1 ring-pink-200"
+              }`}
               title="Copy current origin URL"
             >
-              {copiedField === 'origin' ? <CheckCircle2 className="w-3.5 h-3.5 text-pink-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedField === 'origin' ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Section 4: Experience & Application Settings */}
-      <div className={`rounded-2xl border p-5 sm:p-6 backdrop-blur-md transition-colors ${
-        isDark ? "bg-[#0f1526]/75 border-slate-800/80" : "bg-white/85 border-slate-200/90 shadow-xs"
+      {/* Section 4: Preferences & Storage */}
+      <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
+        isDark 
+          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
-        <h2 className={`font-serif font-bold text-base mb-4 ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+        <h2 className={`font-serif font-bold text-base mb-4 ${isDark ? "text-blue-50" : "text-pink-950"}`}>
           Preferences & Storage
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           
           {/* Theme Switcher */}
-          <div className={`p-4 rounded-xl border flex flex-col justify-between ${
-            isDark ? "bg-slate-950/60 border-slate-800" : "bg-slate-50/80 border-slate-200"
+          <div className={`p-4 rounded-2xl flex flex-col justify-between ${
+            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
             <div>
               <span className="text-xs font-semibold block">Theme Mode</span>
-              <span className={`text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-                Currently {isDark ? "Dark Twilight" : "Light Porcelain"}
+              <span className={`text-[11px] ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
+                Currently {isDark ? "Deep Blue" : "Baby Pink (Low Opacity)"}
               </span>
             </div>
             <button
-              onClick={() => {
-                SoundEffects.playClick();
-                toggleTheme();
-              }}
-              className={`mt-3 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+              onClick={toggleTheme}
+              className={`mt-3 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-medium cursor-pointer transition-all ${
                 isDark 
-                  ? "bg-slate-900 text-pink-300 border-slate-700 hover:border-pink-500" 
-                  : "bg-white text-blue-700 border-slate-300 hover:border-blue-400"
+                  ? "bg-[#142654] text-blue-100 ring-1 ring-blue-400/40 hover:bg-[#1c3574]" 
+                  : "bg-pink-100 text-pink-900 ring-1 ring-pink-300 hover:bg-pink-200"
               }`}
             >
               {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -315,51 +316,25 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </button>
           </div>
 
-          {/* Audio Effects */}
-          <div className={`p-4 rounded-xl border flex flex-col justify-between ${
-            isDark ? "bg-slate-950/60 border-slate-800" : "bg-slate-50/80 border-slate-200"
-          }`}>
-            <div>
-              <span className="text-xs font-semibold block">Sound Effects</span>
-              <span className={`text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-                {isMuted ? "Sound muted" : "Interactive audio active"}
-              </span>
-            </div>
-            <button
-              onClick={handleToggleAudio}
-              className={`mt-3 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
-                isDark 
-                  ? "bg-slate-900 text-slate-200 border-slate-700 hover:border-slate-500" 
-                  : "bg-white text-slate-700 border-slate-300 hover:border-slate-400"
-              }`}
-            >
-              {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-              <span>{isMuted ? "Unmute" : "Mute Sound"}</span>
-            </button>
-          </div>
-
           {/* Clear Vault */}
-          <div className={`p-4 rounded-xl border flex flex-col justify-between ${
-            isDark ? "bg-slate-950/60 border-slate-800" : "bg-slate-50/80 border-slate-200"
+          <div className={`p-4 rounded-2xl flex flex-col justify-between ${
+            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
             <div>
               <span className="text-xs font-semibold block">Vault Bookmarks</span>
-              <span className={`text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+              <span className={`text-[11px] ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
                 {favoritesCount} saved wallpapers
               </span>
             </div>
             <button
-              onClick={() => {
-                SoundEffects.playClick();
-                onClearFavorites();
-              }}
+              onClick={onClearFavorites}
               disabled={favoritesCount === 0}
-              className={`mt-3 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+              className={`mt-3 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-medium cursor-pointer transition-all ${
                 favoritesCount > 0
                   ? isDark 
-                    ? "bg-rose-950/40 text-rose-300 border-rose-800/60 hover:border-rose-600" 
-                    : "bg-rose-50 text-rose-700 border-rose-200 hover:border-rose-300"
-                  : "opacity-40 cursor-not-allowed border-transparent"
+                    ? "bg-rose-950/50 text-rose-200 ring-1 ring-rose-500/30 hover:bg-rose-900/60" 
+                    : "bg-rose-100 text-rose-700 ring-1 ring-rose-300 hover:bg-rose-200"
+                  : "opacity-40 cursor-not-allowed"
               }`}
             >
               <Trash2 className="w-3.5 h-3.5" />

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Search, Bookmark, Volume2, VolumeX, Shield, Sun, Moon, Home, Grid, Settings } from 'lucide-react';
+import { Search, Bookmark, Shield, Sun, Moon, Grid, Settings, Menu, X } from 'lucide-react';
 import { LiquidGlassButton } from './LiquidGlassButton';
-import { SoundEffects } from './SoundEffects';
 import { useTheme } from './ThemeContext';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface CustomAppBarProps {
   activeTab: 'home' | 'wallpapers' | 'settings';
@@ -19,143 +19,188 @@ export const CustomAppBar: React.FC<CustomAppBarProps> = ({
   onSelectTab,
   searchQuery,
   onSearchChange,
-  wallpapersCount,
   favoritesCount,
   onOpenVault,
 }) => {
-  const [isMuted, setIsMuted] = useState(SoundEffects.getMuted());
   const { isDark, toggleTheme } = useTheme();
-
-  const handleToggleMute = () => {
-    const muted = SoundEffects.toggleMute();
-    setIsMuted(muted);
-    if (!muted) SoundEffects.playClick();
-  };
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <header className={`sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-200 border-b ${
+    <header className={`sticky top-0 z-40 w-full backdrop-blur-xl transition-colors duration-200 ${
       isDark 
-        ? "bg-[#0b0f19]/90 border-slate-800/80" 
-        : "bg-white/85 border-slate-200/80"
+        ? "bg-[#07112b]/80 shadow-[0_4px_25px_rgba(2,6,23,0.6)] ring-1 ring-blue-500/10" 
+        : "bg-white/65 shadow-[0_4px_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/25"
     }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-4">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         
-        {/* Brand Identity: Ryujin Wallpapers (No 'Vault' word) */}
+        {/* Brand Identity: Ryujin Wallpapers (clicking navigates to Home) */}
         <div 
-          className="flex items-center gap-2.5 shrink-0 cursor-pointer select-none"
+          className="flex items-center gap-2.5 shrink-0 cursor-pointer select-none group"
           onClick={() => {
-            SoundEffects.playClick();
             onSelectTab('home');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
+          title="Home - Ryujin Wallpapers"
         >
-          <div className={`p-1.5 rounded-xl border transition-all ${
+          <div className={`p-2 rounded-xl transition-all ${
             isDark
-              ? "bg-slate-900/90 border-slate-800 text-blue-400"
-              : "bg-blue-50/80 border-blue-200/80 text-blue-600"
+              ? "bg-[#0f1f48] text-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.3)] ring-1 ring-blue-400/30 group-hover:ring-blue-400/60"
+              : "bg-pink-100/80 text-pink-700 shadow-[0_0_10px_rgba(244,114,182,0.25)] ring-1 ring-pink-300/40 group-hover:ring-pink-400"
           }`}>
             <Shield className="w-5 h-5" />
           </div>
 
           <h1 className={`font-serif font-bold text-base sm:text-lg tracking-wide whitespace-nowrap ${
-            isDark ? "text-slate-100" : "text-slate-900"
+            isDark ? "text-blue-50 group-hover:text-white" : "text-pink-950 group-hover:text-pink-800"
           }`}>
             Ryujin Wallpapers
           </h1>
         </div>
 
-        {/* Navigation Buttons Moved to Top Bar: Home, Wallpapers, Settings */}
-        <nav className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        {/* Desktop Navigation (Home button removed, mapped to brand title) */}
+        <nav className="hidden md:flex items-center gap-2 shrink-0">
           <button
-            onClick={() => {
-              SoundEffects.playClick();
-              onSelectTab('home');
-            }}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
-              activeTab === 'home'
-                ? isDark
-                  ? "bg-blue-950/70 text-blue-200 border-blue-500/50 shadow-xs"
-                  : "bg-blue-50 text-blue-900 border-blue-300 shadow-xs"
-                : isDark
-                  ? "text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-900/60"
-                  : "text-slate-600 hover:text-slate-900 border-transparent hover:bg-slate-100/70"
-            }`}
-          >
-            <Home className={`w-3.5 h-3.5 ${activeTab === 'home' ? (isDark ? 'text-blue-300' : 'text-blue-600') : ''}`} />
-            <span>Home</span>
-          </button>
-
-          <button
-            onClick={() => {
-              SoundEffects.playClick();
-              onSelectTab('wallpapers');
-            }}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
+            onClick={() => onSelectTab('wallpapers')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'wallpapers'
                 ? isDark
-                  ? "bg-blue-950/70 text-blue-200 border-blue-500/50 shadow-xs"
-                  : "bg-blue-50 text-blue-900 border-blue-300 shadow-xs"
+                  ? "bg-[#142654] text-blue-100 shadow-[0_0_12px_rgba(59,130,246,0.3)] ring-1 ring-blue-400/40"
+                  : "bg-pink-100/90 text-pink-950 shadow-[0_0_10px_rgba(244,114,182,0.25)] ring-1 ring-pink-300/50"
                 : isDark
-                  ? "text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-900/60"
-                  : "text-slate-600 hover:text-slate-900 border-transparent hover:bg-slate-100/70"
+                  ? "text-blue-200/70 hover:text-white hover:bg-[#0e1c3f]/60"
+                  : "text-pink-900/70 hover:text-pink-950 hover:bg-pink-50/70"
             }`}
           >
-            <Grid className={`w-3.5 h-3.5 ${activeTab === 'wallpapers' ? (isDark ? 'text-pink-300' : 'text-pink-600') : ''}`} />
-            <span className="hidden sm:inline">Wallpapers</span>
-            <span className="sm:hidden">Gallery</span>
-            {wallpapersCount > 0 && (
-              <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                activeTab === 'wallpapers'
-                  ? isDark ? "bg-blue-900/80 text-pink-300" : "bg-blue-100 text-pink-700"
-                  : isDark ? "bg-slate-900 text-slate-400" : "bg-slate-100 text-slate-500"
-              }`}>
-                {wallpapersCount}
-              </span>
-            )}
+            <Grid className={`w-3.5 h-3.5 ${activeTab === 'wallpapers' ? (isDark ? 'text-blue-400' : 'text-pink-600') : ''}`} />
+            <span>Wallpapers</span>
           </button>
 
           <button
-            onClick={() => {
-              SoundEffects.playClick();
-              onSelectTab('settings');
-            }}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
+            onClick={() => onSelectTab('settings')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'settings'
                 ? isDark
-                  ? "bg-blue-950/70 text-blue-200 border-blue-500/50 shadow-xs"
-                  : "bg-blue-50 text-blue-900 border-blue-300 shadow-xs"
+                  ? "bg-[#142654] text-blue-100 shadow-[0_0_12px_rgba(59,130,246,0.3)] ring-1 ring-blue-400/40"
+                  : "bg-pink-100/90 text-pink-950 shadow-[0_0_10px_rgba(244,114,182,0.25)] ring-1 ring-pink-300/50"
                 : isDark
-                  ? "text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-900/60"
-                  : "text-slate-600 hover:text-slate-900 border-transparent hover:bg-slate-100/70"
+                  ? "text-blue-200/70 hover:text-white hover:bg-[#0e1c3f]/60"
+                  : "text-pink-900/70 hover:text-pink-950 hover:bg-pink-50/70"
             }`}
           >
-            <Settings className={`w-3.5 h-3.5 ${activeTab === 'settings' ? (isDark ? 'text-pink-300' : 'text-pink-600') : ''}`} />
+            <Settings className={`w-3.5 h-3.5 ${activeTab === 'settings' ? (isDark ? 'text-blue-400' : 'text-pink-600') : ''}`} />
             <span>Settings</span>
           </button>
         </nav>
 
-        {/* Shrunk Search Bar (Accommodates top bar nav) */}
-        <div className="flex-1 max-w-xs sm:max-w-sm relative hidden min-[540px]:block">
+        {/* 
+          Desktop Search Widget: Only appears on Wallpapers page in the same position, hidden elsewhere
+        */}
+        <div className="hidden md:flex flex-1 max-w-xs sm:max-w-sm relative">
+          {activeTab === 'wallpapers' && (
+            <div className="relative w-full flex items-center animate-in fade-in duration-200">
+              <Search className={`w-3.5 h-3.5 absolute left-3 pointer-events-none ${
+                isDark ? "text-blue-400/70" : "text-pink-500/70"
+              }`} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search wallpapers..."
+                className={`w-full pl-9 pr-8 py-1.5 rounded-xl text-xs transition-all focus:outline-none ${
+                  isDark
+                    ? "bg-[#0a1738]/80 text-blue-100 shadow-[0_0_10px_rgba(10,23,56,0.4)] ring-1 ring-blue-500/20 focus:ring-blue-400/60 placeholder:text-blue-300/40"
+                    : "bg-white/70 text-pink-950 shadow-[0_0_8px_rgba(244,114,182,0.15)] ring-1 ring-pink-200/60 focus:ring-pink-400/60 placeholder:text-pink-900/40"
+                }`}
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => onSearchChange('')}
+                  className={`absolute right-2.5 text-xs cursor-pointer ${
+                    isDark ? "text-blue-400 hover:text-white" : "text-pink-500 hover:text-pink-900"
+                  }`}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Action Icons: Theme Toggle & Vault Button */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          {/* Theme Toggle */}
+          <button
+            onClick={toggleTheme}
+            className={`p-2 rounded-xl transition-all cursor-pointer ${
+              isDark
+                ? "bg-[#0b1738]/80 text-blue-300 hover:text-white shadow-[0_0_10px_rgba(11,23,56,0.4)] ring-1 ring-blue-500/20 hover:ring-blue-400/40"
+                : "bg-white/75 text-pink-700 hover:text-pink-950 shadow-[0_0_8px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 hover:ring-pink-400/50"
+            }`}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          >
+            {isDark ? <Sun className="w-4 h-4 text-blue-300" /> : <Moon className="w-4 h-4 text-pink-600" />}
+          </button>
+
+          {/* Saved Vault (Favorites) Button */}
+          <LiquidGlassButton
+            variant="secondary"
+            size="sm"
+            icon={<Bookmark className={`w-3.5 h-3.5 ${isDark ? "text-blue-400" : "text-pink-600"}`} />}
+            onClick={onOpenVault}
+            title="Saved Vault"
+          >
+            <span>Vault</span>
+            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
+              isDark
+                ? "bg-[#142654] text-blue-200 ring-1 ring-blue-400/30"
+                : "bg-pink-100 text-pink-800 ring-1 ring-pink-300/40"
+            }`}>
+              {favoritesCount}
+            </span>
+          </LiquidGlassButton>
+        </div>
+
+        {/* Mobile View: Dedicated Hamburger Menu Button on Right End */}
+        <div className="flex md:hidden items-center gap-2">
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className={`p-2 rounded-xl transition-all cursor-pointer ${
+              isDark
+                ? "bg-[#0b1738]/90 text-blue-200 shadow-[0_0_10px_rgba(11,23,56,0.5)] ring-1 ring-blue-500/20 hover:ring-blue-400/40"
+                : "bg-white/80 text-pink-700 shadow-[0_0_8px_rgba(244,114,182,0.2)] ring-1 ring-pink-200 hover:ring-pink-300"
+            }`}
+            title="Menu"
+            aria-label="Toggle Navigation Menu"
+          >
+            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+      </div>
+
+      {/* Mobile Dedicated Search Bar on Wallpapers Page (Rendered below top bar for ease of access) */}
+      {activeTab === 'wallpapers' && (
+        <div className="px-4 pb-3 md:hidden">
           <div className="relative flex items-center">
             <Search className={`w-3.5 h-3.5 absolute left-3 pointer-events-none ${
-              isDark ? "text-slate-500" : "text-slate-400"
+              isDark ? "text-blue-400/70" : "text-pink-500/70"
             }`} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search wallpapers..."
-              className={`w-full pl-9 pr-8 py-1.5 rounded-xl text-xs transition-all focus:outline-none ${
+              className={`w-full pl-9 pr-8 py-2 rounded-xl text-xs transition-all focus:outline-none ${
                 isDark
-                  ? "bg-slate-900/80 text-slate-100 border border-slate-800 focus:border-blue-500/80 focus:ring-1 focus:ring-blue-500/20 placeholder:text-slate-500"
-                  : "bg-slate-100/70 text-slate-800 border border-slate-200 focus:border-blue-400 focus:ring-1 focus:ring-blue-400/20 placeholder:text-slate-400"
+                  ? "bg-[#091535]/90 text-blue-100 ring-1 ring-blue-500/20 focus:ring-blue-400/60 placeholder:text-blue-300/40"
+                  : "bg-white/80 text-pink-950 ring-1 ring-pink-200 focus:ring-pink-400 placeholder:text-pink-900/40"
               }`}
             />
             {searchQuery && (
               <button
                 onClick={() => onSearchChange('')}
-                className={`absolute right-2.5 text-xs cursor-pointer ${
-                  isDark ? "text-slate-500 hover:text-slate-200" : "text-slate-400 hover:text-slate-700"
+                className={`absolute right-3 text-sm cursor-pointer ${
+                  isDark ? "text-blue-400 hover:text-white" : "text-pink-500 hover:text-pink-800"
                 }`}
               >
                 ×
@@ -163,93 +208,88 @@ export const CustomAppBar: React.FC<CustomAppBarProps> = ({
             )}
           </div>
         </div>
+      )}
 
-        {/* Right Action Icons: Theme, Audio, Vault */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          
-          {/* Theme Toggle (Dark / Light Mode) */}
-          <button
-            onClick={() => {
-              SoundEffects.playClick();
-              toggleTheme();
-            }}
-            className={`p-2 rounded-xl transition-colors cursor-pointer border ${
+      {/* 
+        Mobile Drawer / Pop-up Menu with Smooth Pop-Up & Close Animation (Requirement 5)
+      */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: -10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className={`md:hidden px-4 py-3.5 backdrop-blur-2xl transition-all space-y-2.5 origin-top ${
               isDark
-                ? "bg-slate-900/80 text-slate-300 hover:text-pink-300 border-slate-800 hover:border-slate-700"
-                : "bg-white/80 text-slate-600 hover:text-pink-600 border-slate-200 hover:border-slate-300"
+                ? "bg-[#060e22]/95 shadow-[0_15px_30px_rgba(2,6,23,0.8)] ring-1 ring-blue-500/20 text-blue-100"
+                : "bg-white/95 shadow-[0_15px_25px_rgba(244,114,182,0.2)] ring-1 ring-pink-200/60 text-pink-950"
             }`}
-            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
           >
-            {isDark ? <Sun className="w-4 h-4 text-pink-300" /> : <Moon className="w-4 h-4 text-blue-600" />}
-          </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => {
+                  onSelectTab('wallpapers');
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`flex items-center justify-center gap-2 p-2.5 rounded-xl text-xs font-medium cursor-pointer transition-all ${
+                  activeTab === 'wallpapers'
+                    ? isDark ? "bg-[#142654] text-blue-100 ring-1 ring-blue-400/40" : "bg-pink-100 text-pink-950 ring-1 ring-pink-300"
+                    : isDark ? "bg-[#0b1736]/80 text-blue-200/80 hover:bg-[#11224d]" : "bg-white/80 text-pink-800 hover:bg-pink-50"
+                }`}
+              >
+                <Grid className={`w-4 h-4 ${isDark ? "text-blue-400" : "text-pink-500"}`} />
+                <span>Wallpapers</span>
+              </button>
 
-          {/* Sound FX Toggle */}
-          <button
-            onClick={handleToggleMute}
-            className={`p-2 rounded-xl transition-colors cursor-pointer border ${
-              isDark
-                ? "bg-slate-900/80 text-slate-400 hover:text-slate-200 border-slate-800 hover:border-slate-700"
-                : "bg-white/80 text-slate-500 hover:text-slate-800 border-slate-200 hover:border-slate-300"
-            }`}
-            title={isMuted ? "Unmute Sound" : "Mute Sound"}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className={`w-4 h-4 ${isDark ? "text-slate-300" : "text-slate-600"}`} />}
-          </button>
+              <button
+                onClick={() => {
+                  onSelectTab('settings');
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`flex items-center justify-center gap-2 p-2.5 rounded-xl text-xs font-medium cursor-pointer transition-all ${
+                  activeTab === 'settings'
+                    ? isDark ? "bg-[#142654] text-blue-100 ring-1 ring-blue-400/40" : "bg-pink-100 text-pink-950 ring-1 ring-pink-300"
+                    : isDark ? "bg-[#0b1736]/80 text-blue-200/80 hover:bg-[#11224d]" : "bg-white/80 text-pink-800 hover:bg-pink-50"
+                }`}
+              >
+                <Settings className={`w-4 h-4 ${isDark ? "text-blue-400" : "text-pink-500"}`} />
+                <span>Settings</span>
+              </button>
+            </div>
 
-          {/* Saved Vault (Favorites) Button */}
-          <LiquidGlassButton
-            variant="secondary"
-            size="sm"
-            icon={<Bookmark className={`w-3.5 h-3.5 ${isDark ? "text-pink-400" : "text-pink-600"}`} />}
-            onClick={() => {
-              SoundEffects.playClick();
-              onOpenVault();
-            }}
-            title="Saved Vault"
-          >
-            <span className="hidden sm:inline">Vault</span>
-            <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
-              isDark
-                ? "bg-slate-800 text-pink-300 border-slate-700"
-                : "bg-pink-50 text-pink-700 border-pink-200"
-            }`}>
-              {favoritesCount}
-            </span>
-          </LiquidGlassButton>
+            <div className="flex items-center justify-between pt-1 gap-2">
+              <button
+                onClick={() => {
+                  toggleTheme();
+                }}
+                className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-xl text-xs font-medium cursor-pointer transition-all ${
+                  isDark ? "bg-[#0b1736]/80 text-blue-300 hover:bg-[#11224d]" : "bg-white/80 text-pink-700 hover:bg-pink-50"
+                }`}
+              >
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
+              </button>
 
-        </div>
+              <button
+                onClick={() => {
+                  onOpenVault();
+                  setIsMobileMenuOpen(false);
+                }}
+                className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-xl text-xs font-medium cursor-pointer transition-all ${
+                  isDark
+                    ? "bg-[#142654] text-blue-200 ring-1 ring-blue-400/30"
+                    : "bg-pink-100 text-pink-900 ring-1 ring-pink-300/40"
+                }`}
+              >
+                <Bookmark className={`w-4 h-4 ${isDark ? "text-blue-400" : "text-pink-500"}`} />
+                <span>Vault ({favoritesCount})</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      </div>
-
-      {/* Mobile Search Bar for extra small screens */}
-      <div className="px-4 pb-2.5 min-[540px]:hidden">
-        <div className="relative flex items-center">
-          <Search className={`w-3.5 h-3.5 absolute left-3 pointer-events-none ${
-            isDark ? "text-slate-500" : "text-slate-400"
-          }`} />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search wallpapers..."
-            className={`w-full pl-9 pr-8 py-1.5 rounded-xl text-xs transition-all focus:outline-none ${
-              isDark
-                ? "bg-slate-900/80 text-slate-100 border border-slate-800 focus:border-blue-500/80 placeholder:text-slate-500"
-                : "bg-slate-100/70 text-slate-800 border border-slate-200 focus:border-blue-400 placeholder:text-slate-400"
-            }`}
-          />
-          {searchQuery && (
-            <button
-              onClick={() => onSearchChange('')}
-              className={`absolute right-2.5 text-xs cursor-pointer ${
-                isDark ? "text-slate-500 hover:text-slate-200" : "text-slate-400 hover:text-slate-700"
-              }`}
-            >
-              ×
-            </button>
-          )}
-        </div>
-      </div>
     </header>
   );
 };

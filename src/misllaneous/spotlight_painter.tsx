@@ -7,10 +7,11 @@ export interface SpotlightProps {
 
 /**
  * Subtle Spotlight Painter Widget
- * Soft, reduced dual-tone Blue & Pink cursor atmosphere limited to the home page
+ * Soft, reduced cursor atmosphere limited strictly to the home page
+ * Matches Deep Blue (dark) and Baby Pink (light)
  */
 export const SpotlightEffect: React.FC<SpotlightProps> = ({
-  size = 320,
+  size = 280,
 }) => {
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: -1000, y: -1000 });
   const [isHovered, setIsHovered] = useState(false);
@@ -37,17 +38,17 @@ export const SpotlightEffect: React.FC<SpotlightProps> = ({
 
   if (!isHovered) return null;
 
-  // Very subtle, reduced cursor glow
-  const blueGlow = isDark ? "rgba(59, 130, 246, 0.04)" : "rgba(59, 130, 246, 0.025)";
-  const pinkGlow = isDark ? "rgba(236, 72, 153, 0.03)" : "rgba(236, 72, 153, 0.02)";
+  // Very subtle, reduced cursor glow matching theme
+  const primaryGlow = isDark ? "rgba(59, 130, 246, 0.05)" : "rgba(244, 114, 182, 0.04)";
+  const secondaryGlow = isDark ? "rgba(99, 102, 241, 0.03)" : "rgba(251, 113, 133, 0.02)";
 
   return (
     <div
       className="pointer-events-none fixed inset-0 z-20 transition-opacity duration-300"
       style={{
         background: `
-          radial-gradient(${size}px circle at ${position.x}px ${position.y}px, ${blueGlow}, transparent 75%),
-          radial-gradient(${Math.round(size * 0.75)}px circle at ${position.x + 20}px ${position.y + 20}px, ${pinkGlow}, transparent 70%)
+          radial-gradient(${size}px circle at ${position.x}px ${position.y}px, ${primaryGlow}, transparent 75%),
+          radial-gradient(${Math.round(size * 0.75)}px circle at ${position.x + 15}px ${position.y + 15}px, ${secondaryGlow}, transparent 70%)
         `,
       }}
     />

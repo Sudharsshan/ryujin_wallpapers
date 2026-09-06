@@ -123,12 +123,14 @@ function MainApp() {
   return (
     <div className={`min-h-screen relative flex flex-col justify-between transition-colors duration-200 overflow-x-hidden ${
       isDark
-        ? "bg-[#0b0f19] text-slate-100 selection:bg-blue-600/40 selection:text-white"
-        : "bg-[#f8fafd] text-slate-800 selection:bg-pink-300/50 selection:text-slate-900"
+        ? "bg-[#060e22] text-blue-50 selection:bg-blue-600/30 selection:text-white"
+        : "bg-[#fff8fa] text-pink-950 selection:bg-pink-300/40 selection:text-pink-950"
     }`}>
       
       {/* 
-        Continuous atmospheric background image carried over across all pages (Home, Wallpapers, Settings)
+        Background Wallpaper (Requirement 6)
+        - Removed the colour mask entirely.
+        - Dimmed according to brightness to ensure high contrast, clarity, and readability.
       */}
       {bgImg && (
         <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
@@ -138,30 +140,23 @@ function MainApp() {
             referrerPolicy="no-referrer"
             className={`w-full h-full object-cover object-center scale-105 transition-all duration-700 ${
               isDark 
-                ? "brightness-[0.22] contrast-110 opacity-70" 
-                : "brightness-[0.88] contrast-105 opacity-25"
+                ? "brightness-[0.38] contrast-[1.05]" 
+                : "brightness-[0.72] contrast-[0.98] opacity-45"
             }`}
           />
-          {/* Smooth continuous atmospheric overlays */}
+          {/* Neutral dim overlay without any color mask */}
           <div className={`absolute inset-0 ${
-            isDark
-              ? "bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/80 to-[#0b0f19]/55"
-              : "bg-gradient-to-t from-[#f8fafd] via-[#f8fafd]/85 to-[#f8fafd]/40"
-          }`} />
-          <div className={`absolute inset-0 ${
-            isDark
-              ? "bg-[radial-gradient(ellipse_at_center,transparent_35%,#0b0f19_95%)]"
-              : "bg-[radial-gradient(ellipse_at_center,transparent_45%,#f8fafd_95%)]"
+            isDark ? "bg-black/20" : "bg-black/5"
           }`} />
         </div>
       )}
 
       {/* 
-        Spotlight Effect: Reduced size and opacity, and LIMITED ONLY TO HOME PAGE
+        Spotlight Effect: Subtle, limited only to home page
       */}
-      {activeTab === 'home' && <SpotlightEffect size={300} />}
+      {activeTab === 'home' && <SpotlightEffect size={280} />}
 
-      {/* Top Application Bar with Navigation, Title, Shrunk Search, and Preferences */}
+      {/* Top Application Bar with Navigation, Title, and Hamburger Menu */}
       <CustomAppBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -199,7 +194,6 @@ function MainApp() {
             onToggleFavorite={handleToggleFavorite}
             totalWallpapersCount={totalCount}
             gameCounts={gameCounts}
-            onRefreshSanity={handleRefreshSanity}
             isLoading={isLoading}
           />
         )}
