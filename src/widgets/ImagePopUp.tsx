@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { Wallpaper } from '../models/wallpaper_loader';
-import { RESOLUTION_PRESETS } from '../models/game_categories';
 import { LiquidGlassButton } from './LiquidGlassButton';
 import { useTheme } from './ThemeContext';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
   Download,
@@ -15,10 +13,7 @@ import {
   Minimize2,
   Eye,
   Tag,
-  Palette,
-  Monitor,
-  Info,
-  AlertCircle
+  Palette
 } from 'lucide-react';
 
 interface ImagePopUpProps {
@@ -36,50 +31,18 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
 }) => {
   if (!wallpaper) return null;
 
-  const [selectedPreset, setSelectedPreset] = useState(RESOLUTION_PRESETS[0]);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [imageRatio, setImageRatio] = useState<number | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const { isDark } = useTheme();
 
-  // Show snackbar / hint notification
-  const triggerSnackbar = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 2800);
-  };
-
-  // Check if preset aspect ratio matches natural image resolution (Requirement 10)
-  const doesPresetMatchImage = (preset: typeof RESOLUTION_PRESETS[0]) => {
-    if (preset.value === 'original' || !preset.width || !preset.height) {
-      return true;
-    }
-    if (!imageRatio) {
-      // Default assume standard horizontal 16:9 until measured
-      return preset.aspect === '16:9';
-    }
-
-    const presetRatio = preset.width / preset.height;
-    // Allow small epsilon tolerance for standard resolutions
-    return Math.abs(imageRatio - presetRatio) < 0.18;
-  };
-
-  // Handle high-resolution download via Sanity Asset CDN
+  // Handle direct high-resolution wallpaper download
   const handleDownload = async () => {
     setIsDownloading(true);
 
     try {
-      let downloadUrl = wallpaper.fullResUrl || wallpaper.imageUrl;
-
-      // Append Sanity image transformations if target width or height is specified
-      if (selectedPreset.width && selectedPreset.height) {
-        const sep = downloadUrl.includes('?') ? '&' : '?';
-        downloadUrl = `${downloadUrl}${sep}w=${selectedPreset.width}&h=${selectedPreset.height}&fit=crop&crop=center&q=95&auto=format`;
-      }
+      const downloadUrl = wallpaper.fullResUrl || wallpaper.imageUrl;
 
       const response = await fetch(downloadUrl);
       const blob = await response.blob();
@@ -88,7 +51,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
       const link = document.createElement('a');
       link.href = blobUrl;
       const cleanTitle = wallpaper.title.toLowerCase().replace(/[^a-z0-9]/g, '-');
-      link.download = `${cleanTitle}-${selectedPreset.value}.png`;
+      link.download = `${cleanTitle}-wallpaper.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -98,7 +61,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
       setTimeout(() => setDownloadSuccess(false), 3000);
     } catch (err) {
       console.error('Download error:', err);
-      // Fallback direct open in new tab
+      // Fallback direct open
       window.open(wallpaper.fullResUrl || wallpaper.imageUrl, '_blank');
     } finally {
       setIsDownloading(false);
@@ -211,12 +174,6 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                 src={wallpaper.fullResUrl || wallpaper.imageUrl}
                 alt={wallpaper.title}
                 referrerPolicy="no-referrer"
-                onLoad={(e) => {
-                  const target = e.currentTarget;
-                  if (target.naturalWidth && target.naturalHeight) {
-                    setImageRatio(target.naturalWidth / target.naturalHeight);
-                  }
-                }}
                 className="max-h-[65vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl transition-transform duration-300"
               />
 
@@ -258,7 +215,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                     </p>
                   )}
 
-                  {/* Stats (DOWNLOADS ONLY - Like count completely removed, Requirement 12) & Dominant Color */}
+                  {/* Stats (DOWNLOADS ONLY - Like count removed) & Dominant Color */}
                   <div className={`flex items-center gap-4 text-xs font-mono py-2.5 ${
                     isDark ? "border-y border-blue-900/30 text-blue-300/80" : "border-y border-pink-200/40 text-pink-800/80"
                   }`}>
@@ -303,75 +260,6 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                     </div>
                   )}
 
-                  {/* 
-                    Target Format & Aspect Ratio Buttons
-                    - Disable buttons that do NOT match the image resolution
-                    - When tapped, show snackbar hint that feature will be implemented soon (Requirement 10)
-                  */}
-                  <div className="space-y-2 pt-1">
-                    <span className={`text-[11px] font-mono flex items-center justify-between font-medium ${
-                      isDark ? "text-blue-300" : "text-pink-800"
-                    }`}>
-                      <span className="flex items-center gap-1.5">
-                        <Monitor className="w-3.5 h-3.5" /> Select Format / Aspect Ratio
-                      </span>
-                      <span className={`text-[10px] font-mono ${isDark ? "text-blue-400/50" : "text-pink-800/50"}`}>
-                        {selectedPreset.aspect}
-                      </span>
-                    </span>
-
-                    <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
-                      {RESOLUTION_PRESETS.map((preset) => {
-                        const isSelected = selectedPreset.value === preset.value;
-                        const isMatching = doesPresetMatchImage(preset);
-
-                        return (
-                          <button
-                            key={preset.value}
-                            onClick={() => {
-                              if (!isMatching) {
-                                triggerSnackbar(
-                                  `Crop & resize for ${preset.aspect} (${preset.label.split(' (')[0]}) will be implemented soon!`
-                                );
-                                return;
-                              }
-                              setSelectedPreset(preset);
-                            }}
-                            className={`p-2 rounded-xl text-left transition-all text-xs ${
-                              isSelected
-                                ? isDark
-                                  ? "bg-[#182b5e] ring-1 ring-blue-400/60 text-white shadow-sm"
-                                  : "bg-pink-200/90 ring-1 ring-pink-400/60 text-pink-950 shadow-sm"
-                                : !isMatching
-                                  ? isDark
-                                    ? "bg-[#0b1633]/40 text-blue-400/40 ring-1 ring-blue-900/20 cursor-not-allowed opacity-60"
-                                    : "bg-gray-100/50 text-gray-400 ring-1 ring-gray-200/40 cursor-not-allowed opacity-60"
-                                  : isDark
-                                    ? "bg-[#0b1736]/70 text-blue-200/80 ring-1 ring-blue-500/15 hover:ring-blue-400/35 hover:text-white cursor-pointer"
-                                    : "bg-white/70 text-pink-900/80 ring-1 ring-pink-200/50 hover:ring-pink-300 hover:text-pink-950 cursor-pointer"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium truncate">{preset.label.split(' (')[0]}</span>
-                              {!isMatching && (
-                                <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 ml-1">
-                                  Soon
-                                </span>
-                              )}
-                            </div>
-                            <div className={`text-[10px] font-mono ${
-                              isSelected 
-                                ? (isDark ? "text-blue-300" : "text-pink-700") 
-                                : (isDark ? "text-blue-400/50" : "text-pink-800/50")
-                            }`}>
-                              {preset.aspect} {preset.width ? `• ${preset.width}×${preset.height}` : '• Original'}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
                 </div>
 
                 {/* Action Buttons Row */}
@@ -388,7 +276,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                         : <Download className={`w-4 h-4 ${isDownloading ? 'animate-bounce' : ''}`} />
                     }
                   >
-                    {isDownloading ? "Preparing Asset..." : downloadSuccess ? "Downloaded!" : `Download ${selectedPreset.label.split(' (')[0]}`}
+                    {isDownloading ? "Preparing Asset..." : downloadSuccess ? "Downloaded!" : "Download Full Resolution"}
                   </LiquidGlassButton>
 
                   <div className="flex items-center gap-2">
@@ -424,27 +312,6 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
         </div>
 
       </div>
-
-      {/* 
-        Snackbar / Hint Notification for Non-Matching Aspect Ratios (Requirement 10)
-      */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.92 }}
-            className={`fixed bottom-8 z-50 px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium ${
-              isDark
-                ? "bg-[#0f1f48]/95 text-blue-100 ring-1 ring-blue-400/40 shadow-black/80"
-                : "bg-white/95 text-pink-950 ring-1 ring-pink-300/80 shadow-pink-200/50"
-            }`}
-          >
-            <AlertCircle className={`w-4 h-4 shrink-0 ${isDark ? "text-amber-400" : "text-amber-600"}`} />
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
     </div>
   );

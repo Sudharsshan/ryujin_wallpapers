@@ -1,16 +1,9 @@
 import { Wallpaper, WallpaperFilterState, SanityGame, SanityCategory } from '../models/wallpaper_loader';
 
-export const SANITY_CONFIG = {
-  projectId: 'qpxp9bet',
-  dataset: 'production',
-  apiVersion: '2023-08-01',
-  studioUrl: 'https://ryujin-wallpapers.sanity.studio',
-  title: 'Ryujin Wallpapers'
-};
-
 /**
  * Sanity Live Service Repository
- * Directly connects to Sanity API for Project ID: qpxp9bet (dataset: production)
+ * Fetches through secure backend runtime gateway (/api/sanity/wallpapers)
+ * Zero credentials or tokens exposed to client code
  */
 export class SanityService {
   private static cachedWallpapers: Wallpaper[] = [];
@@ -18,7 +11,7 @@ export class SanityService {
   private static lastFetchError: string | null = null;
 
   /**
-   * Resolve Sanity image asset reference into CDN URL if raw asset ref is returned
+   * Helper to format image URLs with width parameter if available
    */
   public static buildSanityImageUrl(imageOrRef: any, width?: number): string {
     if (!imageOrRef) return '';
@@ -34,19 +27,6 @@ export class SanityService {
     if (imageOrRef?.asset?.url) {
       const url = imageOrRef.asset.url;
       return width ? `${url}${url.includes('?') ? '&' : '?'}w=${width}&auto=format` : url;
-    }
-
-    // If image object with asset _ref: e.g. "image-70f9d92b8d91f24d...-3840x2160-jpg"
-    const ref = imageOrRef?.asset?._ref || imageOrRef?._ref || (typeof imageOrRef === 'string' && imageOrRef.startsWith('image-') ? imageOrRef : null);
-    if (ref && ref.startsWith('image-')) {
-      const parts = ref.split('-');
-      if (parts.length >= 4) {
-        const id = parts[1];
-        const dimensions = parts[2];
-        const format = parts[3];
-        const cdnUrl = `https://cdn.sanity.io/images/${SANITY_CONFIG.projectId}/${SANITY_CONFIG.dataset}/${id}-${dimensions}.${format}`;
-        return width ? `${cdnUrl}?w=${width}&auto=format` : cdnUrl;
-      }
     }
 
     if (imageOrRef?.url) {
@@ -246,30 +226,7 @@ export class SanityService {
   public static async fetchRawSanityWallpapers(): Promise<Wallpaper[]> {
     const groq = this.buildGroqQuery();
     
-    // Attempt 1: Direct Sanity CDN Query
-    const cdnUrl = `https://${SANITY_CONFIG.projectId}.apicdn.sanity.io/v${SANITY_CONFIG.apiVersion}/data/query/${SANITY_CONFIG.dataset}?query=${encodeURIComponent(groq)}`;
-
-    try {
-      const response = await fetch(cdnUrl, {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' },
-      });
-
-      if (response.ok) {
-        const json = await response.json();
-        if (Array.isArray(json.result)) {
-          this.lastFetchError = null;
-          const normalized = json.result.map((doc: any) => this.normalizeSanityDoc(doc));
-          this.cachedWallpapers = normalized;
-          this.isInitialized = true;
-          return normalized;
-        }
-      }
-    } catch (err: any) {
-      console.warn("Direct Sanity CDN query failed (possibly CORS), attempting backend proxy fallback:", err);
-    }
-
-    // Attempt 2: Local Express Proxy Endpoint
+    // Connect strictly through secure backend runtime gateway
     try {
       const proxyUrl = `/api/sanity/wallpapers?groq=${encodeURIComponent(groq)}`;
       const proxyRes = await fetch(proxyUrl);
@@ -282,10 +239,13 @@ export class SanityService {
           this.isInitialized = true;
           return normalized;
         }
+      } else {
+        const errJson = await proxyRes.json().catch(() => ({}));
+        this.lastFetchError = errJson?.error || 'Failed to fetch from Sanity gateway';
       }
     } catch (err: any) {
-      console.error("Sanity proxy fetch error:", err);
-      this.lastFetchError = err?.message || 'Failed to fetch from Sanity Studio';
+      console.error("Sanity gateway fetch error:", err);
+      this.lastFetchError = err?.message || 'Failed to connect to backend gateway';
     }
 
     return this.cachedWallpapers;

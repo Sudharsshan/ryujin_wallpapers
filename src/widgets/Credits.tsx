@@ -1,7 +1,6 @@
 import React from 'react';
-import { Shield, ExternalLink, X, Database } from 'lucide-react';
+import { Shield, X, Database, Server, Lock } from 'lucide-react';
 import { LiquidGlassButton } from './LiquidGlassButton';
-import { SANITY_CONFIG } from '../misllaneous/sanity_service';
 import { useTheme } from './ThemeContext';
 
 export const CreditsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
@@ -39,13 +38,13 @@ export const CreditsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = 
           </div>
           <div>
             <h3 className="text-lg font-serif font-bold">Ryujin Wallpapers</h3>
-            <p className={`text-xs ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>Architecture & Sanity CMS Connection</p>
+            <p className={`text-xs ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>Architecture & Runtime Gateway</p>
           </div>
         </div>
 
         <div className={`space-y-4 text-xs leading-relaxed ${isDark ? "text-blue-200/80" : "text-pink-900/80"}`}>
           <p>
-            Ryujin Wallpapers is a high-performance wallpaper discovery and download platform connected directly to the Sanity Studio repository.
+            Ryujin Wallpapers is a high-performance wallpaper discovery and download platform connected to a Sanity Studio Content Lake via a server-authoritative API gateway.
           </p>
 
           <div className={`p-4 rounded-2xl space-y-2 font-mono text-[11px] ${
@@ -55,19 +54,19 @@ export const CreditsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = 
           }`}>
             <div className={`font-medium flex items-center gap-1.5 ${isDark ? "text-blue-300" : "text-pink-700"}`}>
               <Database className="w-3.5 h-3.5" />
-              Connected Sanity Configuration
+              Runtime Gateway Architecture
             </div>
             <ul className={`list-disc list-inside space-y-1 ${isDark ? "text-blue-400/70" : "text-pink-800/70"}`}>
-              <li>Project ID: <span className={isDark ? "text-blue-200" : "text-pink-900"}>{SANITY_CONFIG.projectId}</span></li>
-              <li>Dataset: <span className={isDark ? "text-blue-200" : "text-pink-900"}>{SANITY_CONFIG.dataset}</span></li>
-              <li>Studio URL: <a href={SANITY_CONFIG.studioUrl} target="_blank" rel="noopener noreferrer" className={`underline ${isDark ? "text-blue-300 hover:text-white" : "text-pink-700 hover:text-pink-950"}`}>{SANITY_CONFIG.studioUrl}</a></li>
-              <li>Query Engine: Sanity Realtime GROQ CDN + Express Proxy Fallback</li>
+              <li>Gateway: <span className={isDark ? "text-blue-200" : "text-pink-900"}>Secure Express Server Proxy (/api/sanity/*)</span></li>
+              <li>Content Access: <span className={isDark ? "text-blue-200" : "text-pink-900"}>Public Dataset Direct Streaming</span></li>
+              <li>Storage: <span className={isDark ? "text-blue-200" : "text-pink-900"}>Client Credentials Zero-Storage</span></li>
+              <li>Query Engine: <span className={isDark ? "text-blue-200" : "text-pink-900"}>Realtime GROQ Server Resolution</span></li>
             </ul>
           </div>
 
           <div className={`text-[11px] flex items-center justify-between pt-2 ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
             <span>Ryujin Wallpapers Platform</span>
-            <span className="font-mono">Sanity Studio Edition</span>
+            <span className="font-mono">Secure Gateway Edition</span>
           </div>
         </div>
 
@@ -99,18 +98,6 @@ export const FooterCredits: React.FC<{ onOpenCredits: () => void }> = ({ onOpenC
         </div>
 
         <div className="flex items-center gap-4">
-          <a
-            href={SANITY_CONFIG.studioUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`flex items-center gap-1 transition-colors ${
-              isDark ? "text-blue-300 hover:text-white" : "text-pink-700 hover:text-pink-950"
-            }`}
-          >
-            <span>Sanity Studio</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
-
           <button
             onClick={onOpenCredits}
             className={`transition-colors cursor-pointer ${
