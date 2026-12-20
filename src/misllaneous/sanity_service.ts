@@ -224,12 +224,9 @@ export class SanityService {
    * Fetch all raw documents from Sanity
    */
   public static async fetchRawSanityWallpapers(): Promise<Wallpaper[]> {
-    const groq = this.buildGroqQuery();
-    
-    // Connect strictly through secure backend runtime gateway
+    // Connect strictly through backend runtime gateway (Express locally, Vercel Function in production)
     try {
-      const proxyUrl = `/api/sanity/wallpapers?groq=${encodeURIComponent(groq)}`;
-      const proxyRes = await fetch(proxyUrl);
+      const proxyRes = await fetch("/api/sanity/wallpapers");
       if (proxyRes.ok) {
         const json = await proxyRes.json();
         if (Array.isArray(json.result)) {
