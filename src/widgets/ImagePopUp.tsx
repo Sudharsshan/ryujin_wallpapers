@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Wallpaper } from '../models/wallpaper_loader';
 import { LiquidGlassButton } from './LiquidGlassButton';
 import { useTheme } from './ThemeContext';
@@ -29,13 +29,25 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
   isFavorite,
   onToggleFavorite
 }) => {
-  if (!wallpaper) return null;
-
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [loadedResolution, setLoadedResolution] = useState<{ width: number; height: number } | null>(null);
+  const previewImgRef = useRef<HTMLImageElement | null>(null);
   const { isDark } = useTheme();
+
+  const activeImageUrl = wallpaper ? (wallpaper.fullResUrl || wallpaper.imageUrl) : '';
+
+  useEffect(() => {
+    setLoadedResolution(null);
+    const img = previewImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      setLoadedResolution({ width: img.naturalWidth, height: img.naturalHeight });
+    }
+  }, [activeImageUrl]);
+
+  if (!wallpaper) return null;
 
   // Handle direct high-resolution wallpaper download
   const handleDownload = async () => {
@@ -61,7 +73,6 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
       setTimeout(() => setDownloadSuccess(false), 3000);
     } catch (err) {
       console.error('Download error:', err);
-      // Fallback direct open
       window.open(wallpaper.fullResUrl || wallpaper.imageUrl, '_blank');
     } finally {
       setIsDownloading(false);
@@ -80,19 +91,14 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
       {/* Click outside to close backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 
-      {/* 
-        Main Pop-Up Modal Card
-        - Target image background with dull mask that matches app theme (Requirement 11)
-        - Bleeding fade edges instead of strict 1px line (Requirement 1)
-        - Deep Blue (dark) & Baby Pink low-opacity (light)
-      */}
+      {/* Main Pop-Up Modal Card */}
       <div className={`relative z-10 w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl backdrop-blur-2xl my-auto transition-colors ${
         isDark
-          ? "shadow-[0_0_50px_rgba(2,6,23,0.9)] ring-1 ring-blue-500/20 text-blue-100"
+          ? "shadow-[0_0_50px_rgba(0,0,0,0.92)] ring-1 ring-white/12 text-zinc-100"
           : "shadow-[0_0_40px_rgba(244,114,182,0.3)] ring-1 ring-pink-300/40 text-pink-950"
       }`}>
         
-        {/* Target Image Background Layer with Dull Theme Mask (Requirement 11) */}
+        {/* Target Image Background Layer with Dull Theme Mask */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <img
             src={wallpaper.fullResUrl || wallpaper.imageUrl}
@@ -100,39 +106,38 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
             aria-hidden="true"
             className="w-full h-full object-cover scale-110 blur-3xl opacity-35 brightness-75"
           />
-          {/* Dull Theme Mask Layer */}
           <div className={`absolute inset-0 backdrop-blur-2xl ${
             isDark
-              ? "bg-[#060e22]/90" // Deep Blue dull mask
-              : "bg-pink-100/75"  // Baby Pink low-opacity dull mask
+              ? "bg-[#0c0c0e]/90"
+              : "bg-pink-100/75"
           }`} />
         </div>
 
-        {/* Content Container (z-10 above target image background) */}
+        {/* Content Container */}
         <div className="relative z-10">
           
           {/* Top Header Bar */}
           <div className={`flex items-center justify-between px-5 py-3.5 ${
-            isDark ? "bg-[#050b1a]/60 border-b border-blue-900/30" : "bg-white/50 border-b border-pink-200/40"
+            isDark ? "bg-black/45 border-b border-white/8" : "bg-white/50 border-b border-pink-200/40"
           }`}>
             <div className="flex items-center gap-2">
               <span className={`text-xs font-mono px-2.5 py-1 rounded-xl font-medium ${
                 isDark
-                  ? "bg-[#0f1f48] text-blue-200 ring-1 ring-blue-400/30"
+                  ? "bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent-border)]"
                   : "bg-pink-100 text-pink-900 ring-1 ring-pink-300/50"
               }`}>
                 {wallpaper.game.replace(/-/g, ' ').toUpperCase()}
               </span>
               <span className={`text-xs font-mono px-2.5 py-1 rounded-xl capitalize ${
-                isDark ? "bg-[#091535]/80 text-blue-300/80" : "bg-white/70 text-pink-800"
+                isDark ? "bg-[#1a1a1d]/85 text-zinc-300" : "bg-white/70 text-pink-800"
               }`}>
                 {wallpaper.category}
               </span>
               {wallpaper.featured && (
                 <span className={`text-xs font-mono px-2 py-0.5 rounded-xl flex items-center gap-1 ${
-                  isDark ? "bg-amber-950/60 text-amber-300 ring-1 ring-amber-500/30" : "bg-amber-50 text-amber-800 ring-1 ring-amber-300/50"
+                  isDark ? "bg-zinc-800/80 text-[var(--accent-hex)] ring-1 ring-[var(--accent-border)]" : "bg-amber-50 text-amber-800 ring-1 ring-amber-300/50"
                 }`}>
-                  <Sparkles className="w-3 h-3 text-amber-400" />
+                  <Sparkles className="w-3 h-3" />
                   Featured
                 </span>
               )}
@@ -143,7 +148,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                 onClick={() => setIsFullscreen(!isFullscreen)}
                 className={`p-2 rounded-xl transition-all cursor-pointer ${
                   isDark 
-                    ? "bg-[#0c1838]/80 text-blue-300 hover:text-white ring-1 ring-blue-500/20 hover:ring-blue-400/40" 
+                    ? "bg-[#1a1a1d]/85 text-zinc-300 hover:text-white ring-1 ring-white/10 hover:ring-[var(--accent-border)]" 
                     : "bg-white/80 text-pink-700 hover:text-pink-950 ring-1 ring-pink-200"
                 }`}
                 title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Preview"}
@@ -155,7 +160,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                 onClick={onClose}
                 className={`p-2 rounded-xl transition-all cursor-pointer ${
                   isDark 
-                    ? "bg-[#0c1838]/80 text-blue-300 hover:text-rose-400 ring-1 ring-blue-500/20 hover:ring-rose-500/40" 
+                    ? "bg-[#1a1a1d]/85 text-zinc-300 hover:text-rose-400 ring-1 ring-white/10 hover:ring-rose-500/40" 
                     : "bg-white/80 text-pink-700 hover:text-rose-600 ring-1 ring-pink-200"
                 }`}
                 title="Close modal"
@@ -171,22 +176,33 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
             {/* Wallpaper Preview Area */}
             <div className={`${isFullscreen ? "col-span-1 min-h-[70vh]" : "lg:col-span-7"} relative bg-black/75 flex items-center justify-center p-4 min-h-[350px] sm:min-h-[450px]`}>
               <img
-                src={wallpaper.fullResUrl || wallpaper.imageUrl}
+                ref={previewImgRef}
+                src={activeImageUrl}
                 alt={wallpaper.title}
                 referrerPolicy="no-referrer"
+                onLoad={(e) => {
+                  const img = e.currentTarget;
+                  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                    setLoadedResolution({ width: img.naturalWidth, height: img.naturalHeight });
+                  }
+                }}
                 className="max-h-[65vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl transition-transform duration-300"
               />
 
-              <div className="absolute bottom-4 left-4 flex items-center gap-2 font-mono text-xs bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl text-blue-100 ring-1 ring-white/15">
-                <Eye className="w-3.5 h-3.5 text-blue-400" />
-                <span>Full HD / 4K Sanity Asset</span>
+              <div className="absolute bottom-4 left-4 flex items-center gap-2 font-mono text-xs bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl text-zinc-200 ring-1 ring-white/15">
+                <Eye className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : "text-pink-300"}`} />
+                <span>
+                  {loadedResolution
+                    ? `${loadedResolution.width} × ${loadedResolution.height}`
+                    : "Loading resolution..."}
+                </span>
               </div>
             </div>
 
             {/* Right Details & Action Panel */}
             {!isFullscreen && (
               <div className={`lg:col-span-5 p-6 flex flex-col justify-between space-y-6 ${
-                isDark ? "bg-[#08122d]/70 lg:border-l border-blue-900/30" : "bg-white/50 lg:border-l border-pink-200/40"
+                isDark ? "bg-[#121214]/75 lg:border-l border-white/8" : "bg-white/50 lg:border-l border-pink-200/40"
               }`}>
                 
                 <div className="space-y-4">
@@ -198,7 +214,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                     </h2>
                     {wallpaper.character && (
                       <p className={`text-xs sm:text-sm font-medium mt-1 flex items-center gap-1.5 ${
-                        isDark ? "text-blue-300" : "text-pink-700"
+                        isDark ? "text-[var(--accent-text)]" : "text-pink-700"
                       }`}>
                         <span>Character:</span>
                         <strong className="underline underline-offset-4">{wallpaper.character}</strong>
@@ -206,21 +222,21 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                     )}
                   </div>
 
-                  {/* Lore or Description */}
+                  {/* Description */}
                   {wallpaper.description && (
                     <p className={`text-xs leading-relaxed ${
-                      isDark ? "text-blue-200/80" : "text-pink-900/80"
+                      isDark ? "text-zinc-300/85" : "text-pink-900/80"
                     }`}>
                       {wallpaper.description}
                     </p>
                   )}
 
-                  {/* Stats (DOWNLOADS ONLY - Like count removed) & Dominant Color */}
+                  {/* Stats & Dominant Color */}
                   <div className={`flex items-center gap-4 text-xs font-mono py-2.5 ${
-                    isDark ? "border-y border-blue-900/30 text-blue-300/80" : "border-y border-pink-200/40 text-pink-800/80"
+                    isDark ? "border-y border-white/8 text-zinc-300" : "border-y border-pink-200/40 text-pink-800/80"
                   }`}>
                     <span className="flex items-center gap-1.5">
-                      <Download className="w-3.5 h-3.5 text-blue-400" />
+                      <Download className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : "text-pink-600"}`} />
                       <strong>{wallpaper.stats?.downloads || 0}</strong> downloads
                     </span>
 
@@ -239,7 +255,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                   {wallpaper.tags && wallpaper.tags.length > 0 && (
                     <div>
                       <span className={`text-[11px] font-mono flex items-center gap-1 mb-1.5 ${
-                        isDark ? "text-blue-400/70" : "text-pink-800/70"
+                        isDark ? "text-zinc-400" : "text-pink-800/70"
                       }`}>
                         <Tag className="w-3 h-3" /> Tags:
                       </span>
@@ -249,7 +265,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                             key={tag}
                             className={`text-[10px] font-mono px-2 py-0.5 rounded-xl ${
                               isDark
-                                ? "bg-[#0f1f48] text-blue-200 ring-1 ring-blue-500/20"
+                                ? "bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent-border)]"
                                 : "bg-white/80 text-pink-800 ring-1 ring-pink-200"
                             }`}
                           >
@@ -272,7 +288,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                     disabled={isDownloading}
                     icon={
                       downloadSuccess 
-                        ? <Check className="w-4 h-4 text-emerald-300" /> 
+                        ? <Check className="w-4 h-4" /> 
                         : <Download className={`w-4 h-4 ${isDownloading ? 'animate-bounce' : ''}`} />
                     }
                   >
@@ -296,7 +312,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                       variant="secondary"
                       size="md"
                       onClick={handleShare}
-                      icon={copiedLink ? <Check className="w-4 h-4 text-blue-400" /> : <Share2 className="w-4 h-4" />}
+                      icon={copiedLink ? <Check className={`w-4 h-4 ${isDark ? "text-[var(--accent-hex)]" : "text-pink-600"}`} /> : <Share2 className="w-4 h-4" />}
                       title="Copy Direct Image Link"
                     >
                       {copiedLink ? "Copied" : "Link"}

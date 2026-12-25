@@ -15,7 +15,7 @@ export const SpotlightEffect: React.FC<SpotlightProps> = ({
 }) => {
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: -1000, y: -1000 });
   const [isHovered, setIsHovered] = useState(false);
-  const { isDark } = useTheme();
+  const { isDark, accent } = useTheme();
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -38,9 +38,9 @@ export const SpotlightEffect: React.FC<SpotlightProps> = ({
 
   if (!isHovered) return null;
 
-  // Very subtle, reduced cursor glow matching theme
-  const primaryGlow = isDark ? "rgba(59, 130, 246, 0.05)" : "rgba(244, 114, 182, 0.04)";
-  const secondaryGlow = isDark ? "rgba(99, 102, 241, 0.03)" : "rgba(251, 113, 133, 0.02)";
+  // Very subtle cursor glow matching dynamic wallpaper highlight (dark) or baby pink (light)
+  const primaryGlow = isDark ? `rgba(${accent.rgb}, 0.06)` : "rgba(244, 114, 182, 0.04)";
+  const secondaryGlow = isDark ? `rgba(${accent.rgb}, 0.03)` : "rgba(251, 113, 133, 0.02)";
 
   return (
     <div

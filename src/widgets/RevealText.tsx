@@ -55,7 +55,7 @@ export const RevealText: React.FC<RevealTextProps> = ({
             key={`${word}-${i}`}
             variants={wordVariants}
             className={`inline-block mr-[0.25em] transition-colors duration-200 ${
-              isDark ? "hover:text-pink-300" : "hover:text-pink-600"
+              isDark ? "hover:text-[var(--accent-hex)]" : "hover:text-pink-600"
             }`}
           >
             {word}

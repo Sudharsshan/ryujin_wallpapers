@@ -16,7 +16,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ThemeProvider, useTheme } from './widgets/ThemeContext';
 
 function MainApp() {
-  const { isDark } = useTheme();
+  const { isDark, setAccentFromWallpaper } = useTheme();
   const [activeTab, setActiveTab] = useState<'home' | 'wallpapers' | 'settings'>('home');
   const [wallpapers, setWallpapers] = useState<Wallpaper[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
@@ -68,6 +68,11 @@ function MainApp() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Keep dark mode highlight color synced to the displayed home page wallpaper
+  useEffect(() => {
+    setAccentFromWallpaper(heroWallpaper);
+  }, [heroWallpaper, setAccentFromWallpaper]);
 
   // Global search handler: resets custom filters and directs to wallpapers
   const handleGlobalSearch = (query: string) => {
@@ -123,7 +128,7 @@ function MainApp() {
   return (
     <div className={`min-h-screen relative flex flex-col justify-between transition-colors duration-200 overflow-x-hidden ${
       isDark
-        ? "bg-[#060e22] text-blue-50 selection:bg-blue-600/30 selection:text-white"
+        ? "bg-[#0a0a0b] text-zinc-100 selection:bg-[var(--accent-muted)] selection:text-white"
         : "bg-[#fff8fa] text-pink-950 selection:bg-pink-300/40 selection:text-pink-950"
     }`}>
       

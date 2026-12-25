@@ -25,24 +25,24 @@ export const LiquidGlassButton: React.FC<LiquidGlassButtonProps> = ({
 
   let variantStyle = "";
   if (isDark) {
-    // Deep blue theme for dark mode
+    // Subtle charcoal/black dark mode with dynamic highlight from the home wallpaper
     switch (variant) {
       case 'primary':
         variantStyle = active
-          ? "bg-[#162758] text-blue-50 shadow-[0_0_15px_rgba(59,130,246,0.35)] ring-1 ring-blue-400/30"
-          : "bg-[#0d1b3d]/80 text-blue-100 shadow-[0_0_10px_rgba(15,23,42,0.6)] ring-1 ring-blue-500/15 hover:ring-blue-400/40 hover:bg-[#142654] hover:text-white";
+          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[0_0_15px_var(--accent-glow)] ring-1 ring-[var(--accent-border)]"
+          : "bg-zinc-900/80 text-zinc-100 shadow-[0_0_10px_rgba(0,0,0,0.55)] ring-1 ring-white/10 hover:ring-[var(--accent-border)] hover:bg-zinc-800/85 hover:text-white";
         break;
       case 'accent':
-        variantStyle = "bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 text-white shadow-[0_0_18px_rgba(59,130,246,0.4)] ring-1 ring-blue-300/30 hover:shadow-[0_0_22px_rgba(59,130,246,0.6)] hover:opacity-95";
+        variantStyle = "bg-[var(--accent-solid)] text-[var(--accent-contrast)] shadow-[0_0_18px_var(--accent-glow)] ring-1 ring-[var(--accent-border-strong)] hover:brightness-105 hover:shadow-[0_0_24px_var(--accent-glow)]";
         break;
       case 'secondary':
-        variantStyle = "bg-[#0a1633]/80 text-blue-200/90 shadow-[0_0_10px_rgba(10,22,51,0.5)] ring-1 ring-blue-500/10 hover:ring-blue-400/30 hover:bg-[#11224d] hover:text-white";
+        variantStyle = "bg-[#161618]/85 text-zinc-200 shadow-[0_0_10px_rgba(0,0,0,0.5)] ring-1 ring-white/8 hover:ring-[var(--accent-border)] hover:bg-[#1f1f22]/90 hover:text-white";
         break;
       case 'ghost':
-        variantStyle = "bg-transparent text-blue-200/70 hover:text-white hover:bg-blue-950/40";
+        variantStyle = "bg-transparent text-zinc-300/80 hover:text-white hover:bg-white/6";
         break;
       case 'danger':
-        variantStyle = "bg-rose-950/50 text-rose-200 shadow-[0_0_12px_rgba(225,29,72,0.25)] ring-1 ring-rose-500/20 hover:bg-rose-900/60";
+        variantStyle = "bg-rose-950/50 text-rose-200 shadow-[0_0_12px_rgba(225,29,72,0.2)] ring-1 ring-rose-500/20 hover:bg-rose-900/60";
         break;
     }
   } else {

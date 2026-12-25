@@ -47,12 +47,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Settings Header */}
       <div>
         <h1 className={`text-2xl sm:text-3xl font-serif font-bold tracking-tight ${
-          isDark ? "text-blue-50" : "text-pink-950"
+          isDark ? "text-zinc-100" : "text-pink-950"
         }`}>
           Settings & System Architecture
         </h1>
         <p className={`text-xs sm:text-sm mt-1 leading-relaxed ${
-          isDark ? "text-blue-200/70" : "text-pink-900/70"
+          isDark ? "text-zinc-400" : "text-pink-900/70"
         }`}>
           Runtime gateway status, secure content synchronization, origin configuration, and UI preferences.
         </p>
@@ -61,25 +61,25 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Section 1: Secure Runtime API Gateway & Sync */}
       <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
         isDark 
-          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          ? "bg-[#131315]/85 shadow-[0_0_25px_rgba(0,0,0,0.6)] ring-1 ring-white/10 text-zinc-100" 
           : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
         <div className={`flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b gap-4 ${
-          isDark ? "border-blue-900/30" : "border-pink-200/40"
+          isDark ? "border-white/8" : "border-pink-200/40"
         }`}>
           <div className="flex items-center gap-3">
             <div className={`p-3 rounded-2xl ${
-              isDark ? "bg-[#112352] text-blue-300 ring-1 ring-blue-400/20" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
+              isDark ? "bg-[var(--accent-soft)] text-[var(--accent-hex)] ring-1 ring-[var(--accent-border)]" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
             }`}>
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h2 className={`font-serif font-bold text-base ${isDark ? "text-blue-50" : "text-pink-950"}`}>
+              <h2 className={`font-serif font-bold text-base ${isDark ? "text-zinc-100" : "text-pink-950"}`}>
                 Sanity Content Lake Gateway
               </h2>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className={`text-xs font-mono ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
+                <span className={`text-xs font-mono ${isDark ? "text-zinc-400" : "text-pink-800/70"}`}>
                   Connected • {totalWallpapersCount} Published Wallpapers
                 </span>
               </div>
@@ -102,43 +102,43 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         {/* Runtime Architecture Status */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5">
           <div className={`p-3.5 rounded-2xl ${
-            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
+            isDark ? "bg-[#0e0e10]/75 ring-1 ring-white/8" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
-            <span className={`text-[11px] font-mono uppercase block mb-1 flex items-center gap-1.5 ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
-              <Cpu className="w-3.5 h-3.5" /> Gateway Mode
+            <span className={`text-[11px] font-mono uppercase block mb-1 flex items-center gap-1.5 ${isDark ? "text-zinc-400" : "text-pink-800/60"}`}>
+              <Cpu className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : ""}`} /> Gateway Mode
             </span>
             <div className="font-mono text-sm font-semibold">
               <span className={isDark ? "text-emerald-300" : "text-emerald-700"}>Runtime Server Proxy</span>
             </div>
-            <span className={`text-[10px] mt-1 block ${isDark ? "text-blue-400/50" : "text-pink-800/50"}`}>
+            <span className={`text-[10px] mt-1 block ${isDark ? "text-zinc-500" : "text-pink-800/50"}`}>
               Dynamic server-side queries
             </span>
           </div>
 
           <div className={`p-3.5 rounded-2xl ${
-            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
+            isDark ? "bg-[#0e0e10]/75 ring-1 ring-white/8" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
-            <span className={`text-[11px] font-mono uppercase block mb-1 flex items-center gap-1.5 ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
-              <Lock className="w-3.5 h-3.5" /> Credential Shield
+            <span className={`text-[11px] font-mono uppercase block mb-1 flex items-center gap-1.5 ${isDark ? "text-zinc-400" : "text-pink-800/60"}`}>
+              <Lock className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : ""}`} /> Credential Shield
             </span>
             <div className="font-mono text-sm font-semibold">
-              <span className={isDark ? "text-blue-200" : "text-pink-900"}>Zero Client Exposure</span>
+              <span className={isDark ? "text-zinc-100" : "text-pink-900"}>Zero Client Exposure</span>
             </div>
-            <span className={`text-[10px] mt-1 block ${isDark ? "text-blue-400/50" : "text-pink-800/50"}`}>
+            <span className={`text-[10px] mt-1 block ${isDark ? "text-zinc-500" : "text-pink-800/50"}`}>
               Protected in environment
             </span>
           </div>
 
           <div className={`p-3.5 rounded-2xl ${
-            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
+            isDark ? "bg-[#0e0e10]/75 ring-1 ring-white/8" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
-            <span className={`text-[11px] font-mono uppercase block mb-1 flex items-center gap-1.5 ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
-              <Server className="w-3.5 h-3.5" /> Delivery Engine
+            <span className={`text-[11px] font-mono uppercase block mb-1 flex items-center gap-1.5 ${isDark ? "text-zinc-400" : "text-pink-800/60"}`}>
+              <Server className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : ""}`} /> Delivery Engine
             </span>
             <div className="font-mono text-sm font-semibold">
-              <span className={isDark ? "text-blue-100" : "text-pink-950"}>Global CDN Streaming</span>
+              <span className={isDark ? "text-zinc-100" : "text-pink-950"}>Global CDN Streaming</span>
             </div>
-            <span className={`text-[10px] mt-1 block ${isDark ? "text-blue-400/50" : "text-pink-800/50"}`}>
+            <span className={`text-[10px] mt-1 block ${isDark ? "text-zinc-500" : "text-pink-800/50"}`}>
               High-throughput asset edge
             </span>
           </div>
@@ -148,33 +148,33 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Section 2: Security & Privacy Guarantee */}
       <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
         isDark 
-          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          ? "bg-[#131315]/85 shadow-[0_0_25px_rgba(0,0,0,0.6)] ring-1 ring-white/10 text-zinc-100" 
           : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
         <div className={`flex items-center gap-3 pb-4 border-b ${
-          isDark ? "border-blue-900/30" : "border-pink-200/40"
+          isDark ? "border-white/8" : "border-pink-200/40"
         }`}>
           <div className={`p-3 rounded-2xl ${
-            isDark ? "bg-[#112352] text-blue-300 ring-1 ring-blue-400/20" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
+            isDark ? "bg-[var(--accent-soft)] text-[var(--accent-hex)] ring-1 ring-[var(--accent-border)]" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
           }`}>
             <Lock className="w-5 h-5" />
           </div>
           <div>
-            <h2 className={`font-serif font-bold text-base ${isDark ? "text-blue-50" : "text-pink-950"}`}>
+            <h2 className={`font-serif font-bold text-base ${isDark ? "text-zinc-100" : "text-pink-950"}`}>
               Data Protection & Privacy
             </h2>
-            <p className={`text-xs ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
+            <p className={`text-xs ${isDark ? "text-zinc-400" : "text-pink-800/70"}`}>
               Server-authoritative credential isolation
             </p>
           </div>
         </div>
 
-        <div className={`space-y-3 pt-4 text-xs leading-relaxed ${isDark ? "text-blue-200/80" : "text-pink-900/80"}`}>
+        <div className={`space-y-3 pt-4 text-xs leading-relaxed ${isDark ? "text-zinc-300" : "text-pink-900/80"}`}>
           <p>
-            Content lake identifiers and query configuration are securely managed on the backend server gateway (<code className="font-mono text-[11px] px-1 py-0.5 rounded bg-black/20">SANITY_PROJECT_ID</code>, <code className="font-mono text-[11px] px-1 py-0.5 rounded bg-black/20">SANITY_DATASET</code>).
+            Content lake identifiers and query configuration are securely managed on the backend server gateway (<code className="font-mono text-[11px] px-1 py-0.5 rounded bg-black/25">SANITY_PROJECT_ID</code>, <code className="font-mono text-[11px] px-1 py-0.5 rounded bg-black/25">SANITY_DATASET</code>).
           </p>
           <p>
-            The client browser makes requests exclusively to the local gateway (<code className="font-mono text-[11px] px-1 py-0.5 rounded bg-black/20">/api/sanity/*</code>). No sensitive access tokens, private database endpoints, or storage keys are stored on the client or exposed in the frontend bundle.
+            The client browser makes requests exclusively to the local gateway (<code className="font-mono text-[11px] px-1 py-0.5 rounded bg-black/25">/api/sanity/*</code>). No sensitive access tokens, private database endpoints, or storage keys are stored on the client or exposed in the frontend bundle.
           </p>
         </div>
       </div>
@@ -182,49 +182,49 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Section 3: CORS Configuration Helper */}
       <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
         isDark 
-          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          ? "bg-[#131315]/85 shadow-[0_0_25px_rgba(0,0,0,0.6)] ring-1 ring-white/10 text-zinc-100" 
           : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
         <div className={`flex items-center gap-3 pb-4 border-b ${
-          isDark ? "border-blue-900/30" : "border-pink-200/40"
+          isDark ? "border-white/8" : "border-pink-200/40"
         }`}>
           <div className={`p-3 rounded-2xl ${
-            isDark ? "bg-[#112352] text-blue-300 ring-1 ring-blue-400/20" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
+            isDark ? "bg-[var(--accent-soft)] text-[var(--accent-hex)] ring-1 ring-[var(--accent-border)]" : "bg-pink-100 text-pink-700 ring-1 ring-pink-300/40"
           }`}>
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h2 className={`font-serif font-bold text-base ${isDark ? "text-blue-50" : "text-pink-950"}`}>
+            <h2 className={`font-serif font-bold text-base ${isDark ? "text-zinc-100" : "text-pink-950"}`}>
               CORS Origins (Sanity Studio Project)
             </h2>
-            <p className={`text-xs ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
+            <p className={`text-xs ${isDark ? "text-zinc-400" : "text-pink-800/70"}`}>
               Origins allowed to query the Sanity Content Lake
             </p>
           </div>
         </div>
 
         <div className="pt-4 space-y-3 text-xs">
-          <p className={isDark ? "text-blue-200/80" : "text-pink-900/80"}>
+          <p className={isDark ? "text-zinc-300" : "text-pink-900/80"}>
             To ensure live queries function without browser CORS blocks, ensure your active preview URL is listed under Sanity Project Settings → API → CORS Origins.
           </p>
 
           <div className={`p-3.5 rounded-2xl font-mono flex items-center justify-between ${
-            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
+            isDark ? "bg-[#0e0e10]/75 ring-1 ring-white/8" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
             <div>
-              <span className={`text-[10px] uppercase block ${isDark ? "text-blue-400/60" : "text-pink-800/60"}`}>
+              <span className={`text-[10px] uppercase block ${isDark ? "text-zinc-500" : "text-pink-800/60"}`}>
                 Current Application Origin
               </span>
-              <span className={isDark ? "text-blue-200" : "text-pink-800"}>{currentOrigin}</span>
+              <span className={isDark ? "text-[var(--accent-text)]" : "text-pink-800"}>{currentOrigin}</span>
             </div>
             <button
               onClick={() => handleCopy(currentOrigin, 'origin')}
-              className={`p-1.5 rounded-xl cursor-pointer ${
-                isDark ? "bg-[#10224e] text-blue-300 ring-1 ring-blue-500/20 hover:ring-blue-400/40" : "bg-pink-100 text-pink-800 ring-1 ring-pink-200"
+              className={`p-1.5 rounded-xl cursor-pointer transition-colors ${
+                isDark ? "bg-[#1c1c1f] text-zinc-200 ring-1 ring-white/10 hover:ring-[var(--accent-border)]" : "bg-pink-100 text-pink-800 ring-1 ring-pink-200"
               }`}
               title="Copy current origin URL"
             >
-              {copiedField === 'origin' ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedField === 'origin' ? <CheckCircle2 className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : "text-pink-600"}`} /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
@@ -233,10 +233,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Section 4: Preferences & Storage */}
       <div className={`rounded-3xl p-5 sm:p-6 backdrop-blur-xl transition-colors ${
         isDark 
-          ? "bg-[#091533]/85 shadow-[0_0_25px_rgba(3,7,22,0.6)] ring-1 ring-blue-500/15 text-blue-100" 
+          ? "bg-[#131315]/85 shadow-[0_0_25px_rgba(0,0,0,0.6)] ring-1 ring-white/10 text-zinc-100" 
           : "bg-white/70 shadow-[0_0_20px_rgba(244,114,182,0.15)] ring-1 ring-pink-300/30 text-pink-950"
       }`}>
-        <h2 className={`font-serif font-bold text-base mb-4 ${isDark ? "text-blue-50" : "text-pink-950"}`}>
+        <h2 className={`font-serif font-bold text-base mb-4 ${isDark ? "text-zinc-100" : "text-pink-950"}`}>
           Preferences & Storage
         </h2>
 
@@ -244,19 +244,19 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           
           {/* Theme Switcher */}
           <div className={`p-4 rounded-2xl flex flex-col justify-between ${
-            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
+            isDark ? "bg-[#0e0e10]/75 ring-1 ring-white/8" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
             <div>
               <span className="text-xs font-semibold block">Theme Mode</span>
-              <span className={`text-[11px] ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
-                Currently {isDark ? "Deep Blue" : "Baby Pink (Low Opacity)"}
+              <span className={`text-[11px] ${isDark ? "text-zinc-400" : "text-pink-800/70"}`}>
+                Currently {isDark ? "Subtle Charcoal (Dynamic Highlight)" : "Baby Pink (Low Opacity)"}
               </span>
             </div>
             <button
               onClick={toggleTheme}
               className={`mt-3 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-medium cursor-pointer transition-all ${
                 isDark 
-                  ? "bg-[#142654] text-blue-100 ring-1 ring-blue-400/40 hover:bg-[#1c3574]" 
+                  ? "bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent-border)] hover:bg-[var(--accent-muted)]" 
                   : "bg-pink-100 text-pink-900 ring-1 ring-pink-300 hover:bg-pink-200"
               }`}
             >
@@ -267,11 +267,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
           {/* Clear Vault */}
           <div className={`p-4 rounded-2xl flex flex-col justify-between ${
-            isDark ? "bg-[#060e22]/70 ring-1 ring-blue-500/10" : "bg-pink-50/70 ring-1 ring-pink-200/50"
+            isDark ? "bg-[#0e0e10]/75 ring-1 ring-white/8" : "bg-pink-50/70 ring-1 ring-pink-200/50"
           }`}>
             <div>
               <span className="text-xs font-semibold block">Vault Bookmarks</span>
-              <span className={`text-[11px] ${isDark ? "text-blue-300/70" : "text-pink-800/70"}`}>
+              <span className={`text-[11px] ${isDark ? "text-zinc-400" : "text-pink-800/70"}`}>
                 {favoritesCount} saved wallpapers
               </span>
             </div>

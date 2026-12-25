@@ -104,6 +104,7 @@ export class SanityService {
       },
       resolutionCategory,
       dominantColor: doc.dominantColor || undefined,
+      palette: doc.image?.asset?.metadata?.palette || undefined,
       createdAt: doc._createdAt ? doc._createdAt.substring(0, 10) : new Date().toISOString().substring(0, 10),
       _createdAt: doc._createdAt
     };

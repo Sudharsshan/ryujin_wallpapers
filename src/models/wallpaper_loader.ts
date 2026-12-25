@@ -21,9 +21,35 @@ export interface SanityImageHotspot {
   width: number;
 }
 
+export interface SanityPaletteSwatch {
+  background?: string;
+  foreground?: string;
+  population?: number;
+  title?: string;
+}
+
+export interface SanityImagePalette {
+  dominant?: SanityPaletteSwatch;
+  vibrant?: SanityPaletteSwatch;
+  lightVibrant?: SanityPaletteSwatch;
+  darkVibrant?: SanityPaletteSwatch;
+  muted?: SanityPaletteSwatch;
+  lightMuted?: SanityPaletteSwatch;
+  darkMuted?: SanityPaletteSwatch;
+}
+
 export interface SanityImageAsset {
   _id?: string;
   url: string;
+  metadata?: {
+    dimensions?: {
+      width: number;
+      height: number;
+      aspectRatio?: number;
+    };
+    palette?: SanityImagePalette;
+    lqip?: string;
+  };
 }
 
 export interface SanityImage {
@@ -71,6 +97,7 @@ export interface Wallpaper {
   };
   resolutionCategory: "4k" | "2k" | "1080p" | "mobile" | "ultrawide";
   dominantColor?: string;
+  palette?: SanityImagePalette;
   manaScore?: number;
   loreText?: string;
   createdAt: string;
