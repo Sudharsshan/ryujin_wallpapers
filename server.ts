@@ -10,6 +10,7 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
+app.disable("x-powered-by");
 app.use(express.json());
 
 // Reuse the Vercel-compatible serverless handlers inside Express for local/AI Studio runtime

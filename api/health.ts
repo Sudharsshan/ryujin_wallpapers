@@ -19,10 +19,5 @@ export default function handler(
 
   return res.status(200).json({
     status: "ok",
-    service: "Ryujin Wallpapers Secure API Gateway",
-    runtime: {
-      gatewayActive: true,
-      environment: process.env.NODE_ENV || "development",
-    },
   });
 }

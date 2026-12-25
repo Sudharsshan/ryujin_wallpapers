@@ -239,11 +239,11 @@ export class SanityService {
         }
       } else {
         const errJson = await proxyRes.json().catch(() => ({}));
-        this.lastFetchError = errJson?.error || 'Failed to fetch from Sanity gateway';
+        this.lastFetchError = errJson?.error || 'Failed to load wallpapers';
       }
     } catch (err: any) {
-      console.error("Sanity gateway fetch error:", err);
-      this.lastFetchError = err?.message || 'Failed to connect to backend gateway';
+      console.error("Wallpaper fetch error:", err);
+      this.lastFetchError = 'Unable to load wallpapers';
     }
 
     return this.cachedWallpapers;

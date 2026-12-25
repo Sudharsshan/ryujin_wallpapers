@@ -112,7 +112,7 @@ export default async function handler(
 
   const config = getSanityConfig();
   if (!config) {
-    return res.status(500).json({ error: "Invalid server content lake configuration" });
+    return res.status(500).json({ error: "Service unavailable" });
   }
 
   try {
@@ -129,7 +129,7 @@ export default async function handler(
     });
 
     if (!response.ok) {
-      return res.status(502).json({ error: "Unable to reach wallpaper content lake" });
+      return res.status(502).json({ error: "Unable to load wallpapers" });
     }
 
     const data = (await response.json()) as { result?: unknown };
@@ -163,7 +163,7 @@ export default async function handler(
     res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     return res.status(200).json({ result });
   } catch (error) {
-    console.error("Sanity gateway proxy error:", error);
-    return res.status(500).json({ error: "Internal server error connecting to content lake" });
+    console.error("Wallpapers endpoint error:", error);
+    return res.status(500).json({ error: "Internal server error" });
   }
 }
