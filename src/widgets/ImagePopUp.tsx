@@ -13,7 +13,8 @@ import {
   Minimize2,
   Eye,
   Tag,
-  Palette
+  Palette,
+  AlertCircle
 } from 'lucide-react';
 
 interface ImagePopUpProps {
@@ -31,39 +32,63 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
 }) => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [loadedResolution, setLoadedResolution] = useState<{ width: number; height: number } | null>(null);
   const previewImgRef = useRef<HTMLImageElement | null>(null);
   const { isDark } = useTheme();
 
-  const activeImageUrl = wallpaper ? (wallpaper.fullResUrl || wallpaper.imageUrl) : '';
+  const activePreviewUrl = wallpaper
+    ? (wallpaper.previewUrl || wallpaper.thumbnailUrl)
+    : '';
 
   useEffect(() => {
     setLoadedResolution(null);
+    setDownloadError(null);
+    setDownloadSuccess(false);
     const img = previewImgRef.current;
     if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
       setLoadedResolution({ width: img.naturalWidth, height: img.naturalHeight });
     }
-  }, [activeImageUrl]);
+  }, [activePreviewUrl, wallpaper?._id]);
 
   if (!wallpaper) return null;
 
-  // Handle direct high-resolution wallpaper download
+  // Download full-resolution wallpaper exclusively through the rate-limited server proxy
   const handleDownload = async () => {
     setIsDownloading(true);
+    setDownloadError(null);
+    setDownloadSuccess(false);
 
     try {
-      const downloadUrl = wallpaper.fullResUrl || wallpaper.imageUrl;
+      const response = await fetch(
+        `/api/download?id=${encodeURIComponent(wallpaper._id)}`
+      );
 
-      const response = await fetch(downloadUrl);
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        if (response.status === 429) {
+          setDownloadError(
+            errData?.error || "Daily download limit reached (15/day). Please try again tomorrow."
+          );
+          return;
+        }
+        setDownloadError(errData?.error || "Unable to download wallpaper. Please try again.");
+        return;
+      }
+
       const blob = await response.blob();
       const blobUrl = window.URL.createObjectURL(blob);
 
+      const contentDisposition = response.headers.get("content-disposition") || "";
+      const filenameMatch = contentDisposition.match(/filename="([^"]+)"/i);
+      const cleanTitle = wallpaper.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'wallpaper';
+      const filename = filenameMatch?.[1] || `${cleanTitle}-wallpaper.jpg`;
+
       const link = document.createElement('a');
       link.href = blobUrl;
-      const cleanTitle = wallpaper.title.toLowerCase().replace(/[^a-z0-9]/g, '-');
-      link.download = `${cleanTitle}-wallpaper.png`;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -73,14 +98,15 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
       setTimeout(() => setDownloadSuccess(false), 3000);
     } catch (err) {
       console.error('Download error:', err);
-      window.open(wallpaper.fullResUrl || wallpaper.imageUrl, '_blank');
+      setDownloadError("Unable to download wallpaper. Please try again.");
     } finally {
       setIsDownloading(false);
     }
   };
 
   const handleShare = () => {
-    navigator.clipboard.writeText(wallpaper.fullResUrl || wallpaper.imageUrl);
+    const shareUrl = `${window.location.origin}/wallpapers?id=${encodeURIComponent(wallpaper._id)}`;
+    navigator.clipboard.writeText(shareUrl);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -101,7 +127,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
         {/* Target Image Background Layer with Dull Theme Mask */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <img
-            src={wallpaper.fullResUrl || wallpaper.imageUrl}
+            src={activePreviewUrl}
             alt=""
             aria-hidden="true"
             className="w-full h-full object-cover scale-110 blur-3xl opacity-35 brightness-75"
@@ -177,24 +203,31 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
             <div className={`${isFullscreen ? "col-span-1 min-h-[70vh]" : "lg:col-span-7"} relative bg-black/75 flex items-center justify-center p-4 min-h-[350px] sm:min-h-[450px]`}>
               <img
                 ref={previewImgRef}
-                src={activeImageUrl}
+                src={activePreviewUrl}
                 alt={wallpaper.title}
                 referrerPolicy="no-referrer"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
                 onLoad={(e) => {
                   const img = e.currentTarget;
                   if (img.naturalWidth > 0 && img.naturalHeight > 0) {
                     setLoadedResolution({ width: img.naturalWidth, height: img.naturalHeight });
                   }
                 }}
-                className="max-h-[65vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl transition-transform duration-300"
+                className="max-h-[65vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl transition-transform duration-300 select-none"
               />
 
-              <div className="absolute bottom-4 left-4 flex items-center gap-2 font-mono text-xs bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl text-zinc-200 ring-1 ring-white/15">
+              <div
+                className="absolute bottom-4 left-4 flex items-center gap-2 font-mono text-xs bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl text-zinc-200 ring-1 ring-white/15"
+                title="Original download resolution"
+              >
                 <Eye className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : "text-pink-300"}`} />
                 <span>
-                  {loadedResolution
-                    ? `${loadedResolution.width} × ${loadedResolution.height}`
-                    : "Loading resolution..."}
+                  {wallpaper.metadata?.dimensions?.width && wallpaper.metadata?.dimensions?.height
+                    ? `${wallpaper.metadata.dimensions.width} × ${wallpaper.metadata.dimensions.height}`
+                    : loadedResolution
+                      ? `${loadedResolution.width} × ${loadedResolution.height}`
+                      : "Loading resolution..."}
                 </span>
               </div>
             </div>
@@ -280,6 +313,20 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
 
                 {/* Action Buttons Row */}
                 <div className="space-y-2 pt-3">
+                  {downloadError && (
+                    <div
+                      role="alert"
+                      className={`flex items-start gap-2 px-3 py-2.5 rounded-xl text-xs leading-snug ${
+                        isDark
+                          ? "bg-rose-950/60 text-rose-200 ring-1 ring-rose-500/35"
+                          : "bg-rose-50 text-rose-800 ring-1 ring-rose-300/70"
+                      }`}
+                    >
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{downloadError}</span>
+                    </div>
+                  )}
+
                   <LiquidGlassButton
                     variant="accent"
                     size="lg"
@@ -313,7 +360,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
                       size="md"
                       onClick={handleShare}
                       icon={copiedLink ? <Check className={`w-4 h-4 ${isDark ? "text-[var(--accent-hex)]" : "text-pink-600"}`} /> : <Share2 className="w-4 h-4" />}
-                      title="Copy Direct Image Link"
+                      title="Copy Shareable Link"
                     >
                       {copiedLink ? "Copied" : "Link"}
                     </LiquidGlassButton>

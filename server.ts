@@ -4,6 +4,7 @@ import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import healthHandler from "./api/health";
 import wallpapersHandler from "./api/sanity/wallpapers";
+import downloadHandler from "./api/download";
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ app.use(express.json());
 // Reuse the Vercel-compatible serverless handlers inside Express for local/AI Studio runtime
 app.get("/api/health", (req, res) => healthHandler(req, res));
 app.get("/api/sanity/wallpapers", (req, res) => wallpapersHandler(req, res));
+app.get("/api/download", (req, res) => downloadHandler(req, res));
 
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {

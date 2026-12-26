@@ -11,20 +11,12 @@ const CANONICAL_WALLPAPERS_GROQ = `*[_type == "wallpaper" && (!defined(published
   game,
   character,
   category,
-  "imageUrl": coalesce(image.asset->url, image),
-  "thumbnailUrl": coalesce(image.asset->url + "?w=800&auto=format", image),
-  "fullResUrl": coalesce(image.asset->url + "?w=3840&auto=format", image),
-  image {
-    ...,
-    asset-> {
-      _id,
-      url,
-      metadata {
-        dimensions,
-        palette,
-        lqip
-      }
-    }
+  "thumbnailUrl": image.asset->url + "?w=640&q=75&auto=format",
+  "previewUrl": image.asset->url + "?w=1280&q=80&auto=format",
+  "metadata": image.asset->metadata {
+    dimensions,
+    palette,
+    lqip
   },
   description,
   tags,
@@ -59,46 +51,24 @@ function getSanityConfig() {
   return { projectId, dataset, apiVersion };
 }
 
-function resolveSanityAssetUrl(
-  imageOrRef: any,
-  projectId: string,
-  dataset: string,
-  width?: number
+function buildCompressedUrl(
+  rawUrl: unknown,
+  width: 640 | 1280,
+  quality: 75 | 80
 ): string {
-  if (!imageOrRef) return "";
-
-  const appendWidth = (url: string) =>
-    width ? `${url}${url.includes("?") ? "&" : "?"}w=${width}&auto=format` : url;
-
-  if (typeof imageOrRef === "string") {
-    if (imageOrRef.startsWith("https://") || imageOrRef.startsWith("http://")) {
-      return appendWidth(imageOrRef);
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:" || parsed.hostname !== "cdn.sanity.io") {
+      return "";
     }
-    if (imageOrRef.startsWith("image-")) {
-      const parts = imageOrRef.split("-");
-      if (parts.length >= 4) {
-        const [, id, dimensions, format] = parts;
-        const cdnUrl = `https://cdn.sanity.io/images/${projectId}/${dataset}/${id}-${dimensions}.${format}`;
-        return appendWidth(cdnUrl);
-      }
-    }
+    parsed.searchParams.set("w", String(width));
+    parsed.searchParams.set("q", String(quality));
+    parsed.searchParams.set("auto", "format");
+    return parsed.toString();
+  } catch {
+    return "";
   }
-
-  if (typeof imageOrRef?.asset?.url === "string") {
-    return appendWidth(imageOrRef.asset.url);
-  }
-
-  const ref = imageOrRef?.asset?._ref || imageOrRef?._ref;
-  if (typeof ref === "string" && ref.startsWith("image-")) {
-    const parts = ref.split("-");
-    if (parts.length >= 4) {
-      const [, id, dimensions, format] = parts;
-      const cdnUrl = `https://cdn.sanity.io/images/${projectId}/${dataset}/${id}-${dimensions}.${format}`;
-      return appendWidth(cdnUrl);
-    }
-  }
-
-  return "";
 }
 
 export default async function handler(
@@ -134,30 +104,38 @@ export default async function handler(
 
     const data = (await response.json()) as { result?: unknown };
     const result = Array.isArray(data?.result)
-      ? data.result.map((doc: any) => {
-          const rawImg = doc?.image;
-          const resolvedImage =
-            typeof doc?.imageUrl === "string" && doc.imageUrl.startsWith("http")
-              ? doc.imageUrl
-              : resolveSanityAssetUrl(rawImg, config.projectId, config.dataset);
-          const resolvedThumb =
-            typeof doc?.thumbnailUrl === "string" && doc.thumbnailUrl.startsWith("http")
-              ? doc.thumbnailUrl
-              : resolveSanityAssetUrl(rawImg, config.projectId, config.dataset, 800) ||
-                resolvedImage;
-          const resolvedFull =
-            typeof doc?.fullResUrl === "string" && doc.fullResUrl.startsWith("http")
-              ? doc.fullResUrl
-              : resolveSanityAssetUrl(rawImg, config.projectId, config.dataset, 3840) ||
-                resolvedImage;
+      ? data.result
+          .map((doc: any) => {
+            const thumbnailUrl = buildCompressedUrl(doc?.thumbnailUrl, 640, 75);
+            const previewUrl = buildCompressedUrl(doc?.previewUrl, 1280, 80);
+            if (!thumbnailUrl || !previewUrl) return null;
 
-          return {
-            ...doc,
-            imageUrl: resolvedImage,
-            thumbnailUrl: resolvedThumb,
-            fullResUrl: resolvedFull,
-          };
-        })
+            return {
+              _id: doc._id,
+              _type: doc._type,
+              _createdAt: doc._createdAt,
+              title: doc.title,
+              slug: doc.slug,
+              game: doc.game,
+              character: doc.character,
+              category: doc.category,
+              thumbnailUrl,
+              previewUrl,
+              metadata: doc.metadata
+                ? {
+                    dimensions: doc.metadata.dimensions,
+                    palette: doc.metadata.palette,
+                    lqip: doc.metadata.lqip,
+                  }
+                : undefined,
+              description: doc.description,
+              tags: doc.tags,
+              featured: doc.featured,
+              published: doc.published,
+              stats: doc.stats,
+            };
+          })
+          .filter(Boolean)
       : [];
 
     res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");

@@ -16,7 +16,7 @@ export async function downloadWallpaper(
   options: DownloadOptions
 ): Promise<boolean> {
   try {
-    const srcUrl = wallpaper.fullResUrl || wallpaper.imageUrl;
+    const srcUrl = `/api/download?id=${encodeURIComponent(wallpaper._id)}`;
 
     // Load image into HTML Image element
     const img = new Image();
@@ -97,12 +97,7 @@ export async function downloadWallpaper(
     return true;
   } catch (error) {
     console.error("Wallpaper download error:", error);
-    // Fallback: direct window download / open in new tab
-    const fallbackLink = document.createElement("a");
-    fallbackLink.href = wallpaper.fullResUrl || wallpaper.imageUrl;
-    fallbackLink.target = "_blank";
-    fallbackLink.download = `${wallpaper.title}.jpg`;
-    fallbackLink.click();
+    // Fallback removed: never expose direct Sanity CDN asset URLs on client
     return false;
   }
 }

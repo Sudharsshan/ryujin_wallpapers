@@ -11,59 +11,56 @@ export class SanityService {
   private static lastFetchError: string | null = null;
 
   /**
-   * Helper to format image URLs with width parameter if available
+   * Helper to format compressed preview URLs (capped at 1280px wide; never constructs full-res URLs).
    */
-  public static buildSanityImageUrl(imageOrRef: any, width?: number): string {
+  public static buildSanityImageUrl(imageOrRef: any, width: number = 640): string {
     if (!imageOrRef) return '';
 
-    // If direct url string
-    if (typeof imageOrRef === 'string') {
-      if (imageOrRef.startsWith('http')) {
-        return width ? `${imageOrRef}${imageOrRef.includes('?') ? '&' : '?'}w=${width}&auto=format` : imageOrRef;
+    const safeWidth = Math.min(1280, Math.max(160, Math.round(width)));
+    const quality = safeWidth > 640 ? 80 : 75;
+
+    const applyPreviewParams = (rawUrl: string): string => {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+        parsed.searchParams.set('w', String(safeWidth));
+        parsed.searchParams.set('q', String(quality));
+        parsed.searchParams.set('auto', 'format');
+        return parsed.toString();
+      } catch {
+        return '';
       }
+    };
+
+    if (typeof imageOrRef === 'string') {
+      return applyPreviewParams(imageOrRef);
     }
 
-    // If image object with asset url already expanded
-    if (imageOrRef?.asset?.url) {
-      const url = imageOrRef.asset.url;
-      return width ? `${url}${url.includes('?') ? '&' : '?'}w=${width}&auto=format` : url;
-    }
-
-    if (imageOrRef?.url) {
-      return width ? `${imageOrRef.url}?w=${width}&auto=format` : imageOrRef.url;
+    if (typeof imageOrRef?.url === 'string') {
+      return applyPreviewParams(imageOrRef.url);
     }
 
     return '';
   }
 
   /**
-   * Transform raw Sanity document into typed Wallpaper entity
+   * Transform wallpaper document from /api/sanity/wallpapers into typed Wallpaper entity
    */
   public static normalizeSanityDoc(doc: any): Wallpaper {
-    const rawImage = doc.image;
-    const imageUrl = doc.imageUrl || this.buildSanityImageUrl(rawImage);
-    const thumbnailUrl = doc.thumbnailUrl || this.buildSanityImageUrl(rawImage, 800) || imageUrl;
-    const fullResUrl = doc.fullResUrl || this.buildSanityImageUrl(rawImage, 3840) || imageUrl;
+    const thumbnailUrl = doc.thumbnailUrl || this.buildSanityImageUrl(doc.previewUrl, 640);
+    const previewUrl = doc.previewUrl || this.buildSanityImageUrl(doc.thumbnailUrl, 1280) || thumbnailUrl;
+    const metadata = doc.metadata || doc.image?.asset?.metadata;
 
-    // Parse dimensions if present in metadata or estimate from 16:9
-    let width = 3840;
-    let height = 2160;
-    if (doc.image?.asset?.metadata?.dimensions) {
-      width = doc.image.asset.metadata.dimensions.width;
-      height = doc.image.asset.metadata.dimensions.height;
-    } else if (typeof rawImage?.asset?._ref === 'string') {
-      const parts = rawImage.asset._ref.split('-');
-      if (parts.length >= 3 && parts[2].includes('x')) {
-        const [w, h] = parts[2].split('x').map(Number);
-        if (w && h) {
-          width = w;
-          height = h;
-        }
-      }
+    // Parse dimensions from metadata (fallback to standard 16:9 ratio if missing)
+    let width = 1920;
+    let height = 1080;
+    if (metadata?.dimensions?.width && metadata?.dimensions?.height) {
+      width = metadata.dimensions.width;
+      height = metadata.dimensions.height;
     }
 
     const aspectRatio = width / (height || 1);
-    let resolutionCategory: "4k" | "2k" | "1080p" | "mobile" | "ultrawide" = "4k";
+    let resolutionCategory: "4k" | "2k" | "1080p" | "mobile" | "ultrawide" = "1080p";
     if (aspectRatio > 2.2) {
       resolutionCategory = "ultrawide";
     } else if (aspectRatio < 0.8) {
@@ -76,19 +73,26 @@ export class SanityService {
       resolutionCategory = "1080p";
     }
 
+    const resolvedId = doc._id || doc.id || `doc-${Math.random().toString(36).substring(2, 9)}`;
+
     return {
-      _id: doc._id || `doc-${Math.random().toString(36).substring(2, 9)}`,
+      _id: resolvedId,
       _type: 'wallpaper',
-      id: doc._id || doc.id || `doc-${Math.random().toString(36).substring(2, 9)}`,
+      id: resolvedId,
       title: doc.title || 'Untitled Wallpaper',
       slug: doc.slug || { _type: 'slug', current: (doc.title || 'wallpaper').toLowerCase().replace(/\s+/g, '-') },
       game: (doc.game || 'wuthering-waves') as SanityGame,
       character: doc.character || undefined,
       category: (doc.category || 'character') as SanityCategory,
-      image: doc.image || imageUrl,
-      imageUrl,
       thumbnailUrl,
-      fullResUrl,
+      previewUrl,
+      metadata: metadata
+        ? {
+            dimensions: metadata.dimensions,
+            palette: metadata.palette,
+            lqip: metadata.lqip,
+          }
+        : undefined,
       description: doc.description || undefined,
       tags: Array.isArray(doc.tags) ? doc.tags : [],
       featured: Boolean(doc.featured),
@@ -104,121 +108,17 @@ export class SanityService {
       },
       resolutionCategory,
       dominantColor: doc.dominantColor || undefined,
-      palette: doc.image?.asset?.metadata?.palette || undefined,
+      palette: metadata?.palette || undefined,
       createdAt: doc._createdAt ? doc._createdAt.substring(0, 10) : new Date().toISOString().substring(0, 10),
       _createdAt: doc._createdAt
     };
   }
 
   /**
-   * Build official GROQ Query based on current filter state
+   * @deprecated Queries are executed exclusively server-side in /api/sanity/wallpapers.
    */
-  public static buildGroqQuery(filter?: WallpaperFilterState): string {
-    const conditions: string[] = ['_type == "wallpaper"'];
-
-    if (!filter) {
-      return `*[_type == "wallpaper" && (!defined(published) || published == true)] {
-        _id,
-        _type,
-        _createdAt,
-        title,
-        slug,
-        game,
-        character,
-        category,
-        "imageUrl": coalesce(image.asset->url, image),
-        "thumbnailUrl": coalesce(image.asset->url + "?w=800&auto=format", image),
-        "fullResUrl": coalesce(image.asset->url + "?w=3840&auto=format", image),
-        image {
-          ...,
-          asset-> {
-            _id,
-            url,
-            metadata {
-              dimensions,
-              palette,
-              lqip
-            }
-          }
-        },
-        description,
-        tags,
-        featured,
-        published,
-        stats
-      } | order(_createdAt desc)`;
-    }
-
-    if (filter.onlyPublished) {
-      conditions.push('(!defined(published) || published == true)');
-    }
-
-    if (filter.game && filter.game !== 'all') {
-      conditions.push(`game == "${filter.game}"`);
-    }
-
-    if (filter.category && filter.category !== 'all') {
-      conditions.push(`category == "${filter.category}"`);
-    }
-
-    if (filter.character) {
-      conditions.push(`character == "${filter.character}"`);
-    }
-
-    if (filter.onlyFeatured) {
-      conditions.push('featured == true');
-    }
-
-    if (filter.selectedTag) {
-      conditions.push(`"${filter.selectedTag}" in tags`);
-    }
-
-    if (filter.searchQuery && filter.searchQuery.trim()) {
-      const q = filter.searchQuery.trim();
-      conditions.push(`(title match "*${q}*" || character match "*${q}*" || description match "*${q}*" || tags[] match "*${q}*")`);
-    }
-
-    let orderClause = 'order(_createdAt desc)';
-    if (filter.sortBy === 'downloads') {
-      orderClause = 'order(coalesce(stats.downloads, 0) desc)';
-    } else if (filter.sortBy === 'likes') {
-      orderClause = 'order(coalesce(stats.likes, 0) desc)';
-    } else if (filter.sortBy === 'alphabetical') {
-      orderClause = 'order(title asc)';
-    } else if (filter.sortBy === 'newest') {
-      orderClause = 'order(_createdAt desc)';
-    }
-
-    return `*[${conditions.join(' && ')}] {
-      _id,
-      _type,
-      _createdAt,
-      title,
-      slug,
-      game,
-      character,
-      category,
-      "imageUrl": coalesce(image.asset->url, image),
-      "thumbnailUrl": coalesce(image.asset->url + "?w=800&auto=format", image),
-      "fullResUrl": coalesce(image.asset->url + "?w=3840&auto=format", image),
-      image {
-        ...,
-        asset-> {
-          _id,
-          url,
-          metadata {
-            dimensions,
-            palette,
-            lqip
-          }
-        }
-      },
-      description,
-      tags,
-      featured,
-      published,
-      stats
-    } | ${orderClause}`;
+  public static buildGroqQuery(_filter?: WallpaperFilterState): string {
+    return '';
   }
 
   /**

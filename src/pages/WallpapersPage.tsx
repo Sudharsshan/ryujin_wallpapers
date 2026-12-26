@@ -450,7 +450,7 @@ export const WallpapersPage: React.FC<WallpapersPageProps> = ({
                 }`}
               >
                 <img
-                  src={wallpaper.imageUrl}
+                  src={wallpaper.thumbnailUrl}
                   alt={wallpaper.title}
                   referrerPolicy="no-referrer"
                   className={`w-full h-full object-cover transition-transform duration-500 ${

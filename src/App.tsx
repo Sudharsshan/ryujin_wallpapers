@@ -65,6 +65,20 @@ function MainApp() {
     }
   }, [filterState, heroWallpaper]);
 
+  // Open a shared wallpaper link (?id=<wallpaperId>) when wallpapers finish loading
+  useEffect(() => {
+    if (typeof window === 'undefined' || wallpapers.length === 0 || selectedWallpaper) return;
+    const sharedId = new URLSearchParams(window.location.search).get('id');
+    if (!sharedId) return;
+    const match = wallpapers.find(w => w._id === sharedId || w.id === sharedId);
+    if (match) {
+      setActiveTab('wallpapers');
+      setSelectedWallpaper(match);
+      const cleanUrl = window.location.pathname;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+  }, [wallpapers, selectedWallpaper]);
+
   useEffect(() => {
     loadData();
   }, [loadData]);
@@ -123,7 +137,7 @@ function MainApp() {
   };
 
   const featuredWallpapers = wallpapers.filter(w => w.featured);
-  const bgImg = heroWallpaper?.fullResUrl || heroWallpaper?.imageUrl;
+  const bgImg = heroWallpaper?.previewUrl || heroWallpaper?.thumbnailUrl;
 
   return (
     <div className={`min-h-screen relative flex flex-col justify-between transition-colors duration-200 overflow-x-hidden ${

@@ -140,7 +140,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 }`}
               >
                 <img
-                  src={wallpaper.thumbnailUrl || wallpaper.imageUrl}
+                  src={wallpaper.thumbnailUrl}
                   alt={wallpaper.title}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

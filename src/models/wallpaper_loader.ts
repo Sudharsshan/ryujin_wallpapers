@@ -67,8 +67,19 @@ export interface SanitySlug {
   current: string;
 }
 
+export interface SanityImageMetadata {
+  dimensions?: {
+    width: number;
+    height: number;
+    aspectRatio?: number;
+  };
+  palette?: SanityImagePalette;
+  lqip?: string;
+}
+
 /**
- * Exact representation of the Sanity 'wallpaper' document schema
+ * Public representation of a published wallpaper returned by /api/sanity/wallpapers.
+ * Raw full-resolution asset URLs are intentionally kept server-side only.
  */
 export interface Wallpaper {
   _id: string;
@@ -79,10 +90,9 @@ export interface Wallpaper {
   game: SanityGame;
   character?: string;
   category: SanityCategory;
-  image: SanityImage | string;
-  imageUrl: string;
   thumbnailUrl: string;
-  fullResUrl: string;
+  previewUrl: string;
+  metadata?: SanityImageMetadata;
   description?: string;
   tags?: string[];
   featured?: boolean;
