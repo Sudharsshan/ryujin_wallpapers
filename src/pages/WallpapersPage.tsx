@@ -445,23 +445,32 @@ export const WallpapersPage: React.FC<WallpapersPageProps> = ({
                 onClick={() => onSelectWallpaper(wallpaper)}
                 className={`group relative aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer backdrop-blur-md transition-all duration-300 ${
                   isDark 
-                    ? "shadow-[0_0_15px_rgba(0,0,0,0.7)] ring-1 ring-white/10 hover:ring-[var(--accent-border-strong)] hover:shadow-[0_0_22px_var(--accent-glow)]" 
-                    : "shadow-[0_0_12px_rgba(244,114,182,0.18)] ring-1 ring-pink-200/60 hover:ring-pink-400/60 hover:shadow-[0_0_20px_rgba(244,114,182,0.25)]"
+                    ? "bg-[#121214] shadow-[0_0_15px_rgba(0,0,0,0.7)] ring-1 ring-white/10 hover:ring-[var(--accent-border-strong)] hover:shadow-[0_0_22px_var(--accent-glow)]" 
+                    : "bg-pink-50 shadow-[0_0_12px_rgba(244,114,182,0.18)] ring-1 ring-pink-200/60 hover:ring-pink-400/60 hover:shadow-[0_0_20px_rgba(244,114,182,0.25)]"
                 }`}
               >
+                {(wallpaper.lqip || wallpaper.metadata?.lqip) && (
+                  <img
+                    src={wallpaper.lqip || wallpaper.metadata?.lqip}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover blur-md"
+                  />
+                )}
                 <img
                   src={wallpaper.thumbnailUrl}
                   alt={wallpaper.title}
                   referrerPolicy="no-referrer"
-                  className={`w-full h-full object-cover transition-transform duration-500 ${
+                  decoding="async"
+                  className={`relative z-10 w-full h-full object-cover transition-transform duration-500 ${
                     isHovered ? 'scale-105 brightness-95' : 'scale-100'
                   }`}
                   loading="lazy"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
 
-                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5 pointer-events-none">
+                <div className="absolute inset-x-0 bottom-0 z-30 p-3 sm:p-5 pointer-events-none">
                   <h3 className="font-serif font-bold text-xs sm:text-base text-white tracking-wide leading-snug drop-shadow-md line-clamp-1">
                     {wallpaper.title}
                   </h3>

@@ -67,11 +67,18 @@ export interface SanitySlug {
   current: string;
 }
 
+export interface WallpaperImageVariants {
+  w640: string;
+  w1280: string;
+  w1920?: string;
+  w2560?: string;
+}
+
 export interface SanityImageMetadata {
   dimensions?: {
     width: number;
     height: number;
-    aspectRatio?: number;
+    aspectRatio: number;
   };
   palette?: SanityImagePalette;
   lqip?: string;
@@ -92,7 +99,10 @@ export interface Wallpaper {
   category: SanityCategory;
   thumbnailUrl: string;
   previewUrl: string;
+  heroUrl: string;
+  variants: WallpaperImageVariants;
   metadata?: SanityImageMetadata;
+  lqip?: string;
   description?: string;
   tags?: string[];
   featured?: boolean;

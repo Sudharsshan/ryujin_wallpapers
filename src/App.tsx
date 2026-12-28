@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Wallpaper, WallpaperFilterState } from './models/wallpaper_loader';
 import { SanityService } from './misllaneous/sanity_service';
 import { SpotlightEffect } from './misllaneous/spotlight_painter';
@@ -25,6 +25,8 @@ function MainApp() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [selectedWallpaper, setSelectedWallpaper] = useState<Wallpaper | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isBackdropLoaded, setIsBackdropLoaded] = useState<boolean>(false);
+  const backdropImgRef = useRef<HTMLImageElement | null>(null);
   
   // Modals state
   const [isCreditsOpen, setIsCreditsOpen] = useState(false);
@@ -137,7 +139,18 @@ function MainApp() {
   };
 
   const featuredWallpapers = wallpapers.filter(w => w.featured);
-  const bgImg = heroWallpaper?.previewUrl || heroWallpaper?.thumbnailUrl;
+  // Decoupled ambient backdrop: capped at 1280w (never fetches 1920w/2560w behind blur/vignette).
+  const ambientBackdropSrc = heroWallpaper?.previewUrl || heroWallpaper?.thumbnailUrl || '';
+  const ambientBackdropSrcSet = SanityService.buildResponsiveSrcSet(heroWallpaper, 1280);
+  const ambientLqip = heroWallpaper?.lqip || heroWallpaper?.metadata?.lqip;
+
+  useEffect(() => {
+    setIsBackdropLoaded(false);
+    const img = backdropImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsBackdropLoaded(true);
+    }
+  }, [heroWallpaper?._id, ambientBackdropSrc]);
 
   return (
     <div className={`min-h-screen relative flex flex-col justify-between transition-colors duration-200 overflow-x-hidden ${
@@ -146,27 +159,46 @@ function MainApp() {
         : "bg-[#fff8fa] text-pink-950 selection:bg-pink-300/40 selection:text-pink-950"
     }`}>
       
-      {/* 
-        Background Wallpaper (Requirement 6)
-        - Removed the colour mask entirely.
-        - Dimmed according to brightness to ensure high contrast, clarity, and readability.
-      */}
-      {bgImg && (
-        <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+      {/* Decoupled Ambient Backdrop: LQIP first, smooth fade-in, no scale-105 upscaling */}
+      {ambientBackdropSrc && (
+        <div className={`fixed inset-0 z-0 pointer-events-none overflow-hidden ${isDark ? "bg-[#0a0a0b]" : "bg-[#fff8fa]"}`}>
+          {ambientLqip && (
+            <img
+              src={ambientLqip}
+              alt=""
+              aria-hidden="true"
+              className={`absolute inset-0 w-full h-full object-cover object-center blur-2xl transition-opacity duration-500 ${
+                isDark ? "brightness-[0.34]" : "brightness-[0.72] opacity-40"
+              }`}
+            />
+          )}
           <img
-            src={bgImg}
-            alt="Atmospheric Realm"
+            ref={backdropImgRef}
+            src={ambientBackdropSrc}
+            srcSet={ambientBackdropSrcSet || undefined}
+            sizes="100vw"
+            alt=""
+            aria-hidden="true"
             referrerPolicy="no-referrer"
-            className={`w-full h-full object-cover object-center scale-105 transition-all duration-700 ${
-              isDark 
-                ? "brightness-[0.38] contrast-[1.05]" 
-                : "brightness-[0.72] contrast-[0.98] opacity-45"
+            decoding="async"
+            fetchPriority="low"
+            onLoad={() => setIsBackdropLoaded(true)}
+            className={`absolute inset-0 w-full h-full object-cover object-center blur-[3px] transition-opacity duration-700 ${
+              isBackdropLoaded ? "opacity-100" : "opacity-0"
+            } ${
+              isDark
+                ? "brightness-[0.36] contrast-[1.04]"
+                : "brightness-[0.74] contrast-[0.98] opacity-40"
             }`}
           />
-          {/* Neutral dim overlay without any color mask */}
-          <div className={`absolute inset-0 ${
-            isDark ? "bg-black/20" : "bg-black/5"
-          }`} />
+          {/* Neutral radial vignette & scrim overlay */}
+          <div
+            className={`absolute inset-0 ${
+              isDark
+                ? "bg-[radial-gradient(ellipse_at_center,rgba(10,10,11,0.12)_0%,rgba(10,10,11,0.62)_65%,rgba(10,10,11,0.92)_100%)]"
+                : "bg-[radial-gradient(ellipse_at_center,rgba(255,248,250,0.18)_0%,rgba(255,248,250,0.55)_70%,rgba(255,248,250,0.85)_100%)]"
+            }`}
+          />
         </div>
       )}
 

@@ -10,22 +10,37 @@ export class SanityService {
   private static isInitialized = false;
   private static lastFetchError: string | null = null;
 
+  private static readonly RESPONSIVE_WIDTHS = [640, 1280, 1920, 2560] as const;
+
   /**
-   * Helper to format compressed preview URLs (capped at 1280px wide; never constructs full-res URLs).
+   * Snap an arbitrary width request to a bounded responsive tier so raw/arbitrary widths are never constructed.
+   */
+  private static snapResponsiveWidth(width: number): 640 | 1280 | 1920 | 2560 {
+    for (const step of this.RESPONSIVE_WIDTHS) {
+      if (width <= step) return step;
+    }
+    return 2560;
+  }
+
+  /**
+   * Helper to format compressed responsive preview URLs with fit=max (never upscales originals and never builds raw full-res URLs).
    */
   public static buildSanityImageUrl(imageOrRef: any, width: number = 640): string {
     if (!imageOrRef) return '';
 
-    const safeWidth = Math.min(1280, Math.max(160, Math.round(width)));
-    const quality = safeWidth > 640 ? 80 : 75;
+    const safeWidth = this.snapResponsiveWidth(Math.max(160, Math.round(width)));
+    const quality = safeWidth >= 2560 ? 82 : safeWidth > 640 ? 80 : 75;
 
     const applyPreviewParams = (rawUrl: string): string => {
       try {
         const parsed = new URL(rawUrl);
         if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+        if (parsed.hostname !== 'cdn.sanity.io') return '';
+        parsed.search = '';
         parsed.searchParams.set('w', String(safeWidth));
         parsed.searchParams.set('q', String(quality));
         parsed.searchParams.set('auto', 'format');
+        parsed.searchParams.set('fit', 'max');
         return parsed.toString();
       } catch {
         return '';
@@ -44,24 +59,115 @@ export class SanityService {
   }
 
   /**
+   * Build a clean responsive srcSet string using ONLY keys present in wallpaper.variants,
+   * capped at maxWidth and clamped to nativeWidth so width descriptors match actual fit=max pixels.
+   */
+  public static buildResponsiveSrcSet(
+    wallpaper: Wallpaper | null | undefined,
+    maxWidth: 640 | 1280 | 1920 | 2560 = 2560
+  ): string {
+    if (!wallpaper) return '';
+
+    const nativeWidth =
+      typeof wallpaper.metadata?.dimensions?.width === 'number' &&
+      Number.isFinite(wallpaper.metadata.dimensions.width) &&
+      wallpaper.metadata.dimensions.width > 0
+        ? Math.round(wallpaper.metadata.dimensions.width)
+        : undefined;
+
+    const candidates: Array<{ tier: 640 | 1280 | 1920 | 2560; url?: string }> = [
+      { tier: 640, url: wallpaper.variants?.w640 || wallpaper.thumbnailUrl },
+      { tier: 1280, url: wallpaper.variants?.w1280 },
+      { tier: 1920, url: wallpaper.variants?.w1920 },
+      { tier: 2560, url: wallpaper.variants?.w2560 },
+    ];
+
+    const entries: Array<{ width: number; url: string }> = [];
+
+    for (const { tier, url } of candidates) {
+      if (!url || tier > maxWidth) continue;
+      const descriptorWidth = nativeWidth ? Math.min(tier, nativeWidth) : tier;
+      if (!Number.isFinite(descriptorWidth) || descriptorWidth <= 0) continue;
+      if (entries.some((e) => e.url === url || e.width === descriptorWidth)) continue;
+      entries.push({ width: descriptorWidth, url });
+    }
+
+    return entries.map((e) => `${e.url} ${e.width}w`).join(', ');
+  }
+
+  /**
+   * Select the best bounded hero/modal fallback URL for the given container width and DPR without over-fetching.
+   */
+  public static getOptimalHeroUrl(
+    wallpaper: Wallpaper | null | undefined,
+    containerWidth?: number,
+    dpr?: number
+  ): string {
+    if (!wallpaper) return '';
+
+    const safeDpr = Math.min(2, Math.max(1, dpr ?? (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1)));
+    const safeWidth = containerWidth ?? (typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280);
+    const targetPixels = safeWidth * safeDpr;
+    const nativeWidth = wallpaper.metadata?.dimensions?.width;
+
+    if (targetPixels > 1920 && wallpaper.variants?.w2560 && (!nativeWidth || nativeWidth >= 2560)) {
+      return wallpaper.variants.w2560;
+    }
+    if (targetPixels > 1280 && (wallpaper.variants?.w1920 || wallpaper.heroUrl)) {
+      return wallpaper.variants?.w1920 || wallpaper.heroUrl;
+    }
+    return wallpaper.variants?.w1280 || wallpaper.previewUrl || wallpaper.thumbnailUrl;
+  }
+
+  /**
+   * Returns true for ultrawide wallpapers (aspect ratio >= 2.0).
+   */
+  public static isUltrawideWallpaper(wallpaper: Wallpaper | null | undefined): boolean {
+    if (!wallpaper) return false;
+    const ratio = wallpaper.metadata?.dimensions?.aspectRatio ?? wallpaper.dimensions?.aspectRatio ?? 16 / 9;
+    return ratio >= 2.0;
+  }
+
+  /**
    * Transform wallpaper document from /api/sanity/wallpapers into typed Wallpaper entity
    */
   public static normalizeSanityDoc(doc: any): Wallpaper {
-    const thumbnailUrl = doc.thumbnailUrl || this.buildSanityImageUrl(doc.previewUrl, 640);
-    const previewUrl = doc.previewUrl || this.buildSanityImageUrl(doc.thumbnailUrl, 1280) || thumbnailUrl;
-    const metadata = doc.metadata || doc.image?.asset?.metadata;
+    const thumbnailUrl = doc.variants?.w640 || doc.thumbnailUrl || this.buildSanityImageUrl(doc.previewUrl, 640);
+    const previewUrl = doc.variants?.w1280 || doc.previewUrl || this.buildSanityImageUrl(doc.thumbnailUrl, 1280) || thumbnailUrl;
+    const rawMeta = doc.metadata || doc.image?.asset?.metadata;
 
     // Parse dimensions from metadata (fallback to standard 16:9 ratio if missing)
-    let width = 1920;
-    let height = 1080;
-    if (metadata?.dimensions?.width && metadata?.dimensions?.height) {
-      width = metadata.dimensions.width;
-      height = metadata.dimensions.height;
-    }
+    const hasRealDimensions =
+      typeof rawMeta?.dimensions?.width === 'number' &&
+      rawMeta.dimensions.width > 0 &&
+      typeof rawMeta?.dimensions?.height === 'number' &&
+      rawMeta.dimensions.height > 0;
 
-    const aspectRatio = width / (height || 1);
+    const width = hasRealDimensions ? Math.round(rawMeta.dimensions.width) : 1920;
+    const height = hasRealDimensions ? Math.round(rawMeta.dimensions.height) : 1080;
+    const aspectRatio =
+      typeof rawMeta?.dimensions?.aspectRatio === 'number' && rawMeta.dimensions.aspectRatio > 0
+        ? Number(rawMeta.dimensions.aspectRatio.toFixed(4))
+        : Number((width / (height || 1)).toFixed(4));
+
+    const w1920 =
+      doc.variants?.w1920 ||
+      (!hasRealDimensions || width > 1280 ? this.buildSanityImageUrl(previewUrl, 1920) : undefined);
+    const w2560 =
+      doc.variants?.w2560 && (!hasRealDimensions || width >= 2560)
+        ? doc.variants.w2560
+        : undefined;
+
+    const heroUrl = doc.heroUrl || w1920 || previewUrl;
+    const variants = {
+      w640: thumbnailUrl,
+      w1280: previewUrl,
+      ...(w1920 ? { w1920 } : {}),
+      ...(w2560 ? { w2560 } : {}),
+    };
+
     let resolutionCategory: "4k" | "2k" | "1080p" | "mobile" | "ultrawide" = "1080p";
-    if (aspectRatio > 2.2) {
+    if (aspectRatio >= 2.0) {
       resolutionCategory = "ultrawide";
     } else if (aspectRatio < 0.8) {
       resolutionCategory = "mobile";
@@ -73,6 +179,7 @@ export class SanityService {
       resolutionCategory = "1080p";
     }
 
+    const lqip = typeof rawMeta?.lqip === 'string' && rawMeta.lqip.length > 0 ? rawMeta.lqip : undefined;
     const resolvedId = doc._id || doc.id || `doc-${Math.random().toString(36).substring(2, 9)}`;
 
     return {
@@ -86,13 +193,14 @@ export class SanityService {
       category: (doc.category || 'character') as SanityCategory,
       thumbnailUrl,
       previewUrl,
-      metadata: metadata
-        ? {
-            dimensions: metadata.dimensions,
-            palette: metadata.palette,
-            lqip: metadata.lqip,
-          }
-        : undefined,
+      heroUrl,
+      variants,
+      metadata: {
+        dimensions: hasRealDimensions ? { width, height, aspectRatio } : undefined,
+        palette: rawMeta?.palette || undefined,
+        lqip,
+      },
+      lqip,
       description: doc.description || undefined,
       tags: Array.isArray(doc.tags) ? doc.tags : [],
       featured: Boolean(doc.featured),
@@ -104,11 +212,11 @@ export class SanityService {
       dimensions: {
         width,
         height,
-        aspectRatio
+        aspectRatio,
       },
       resolutionCategory,
       dominantColor: doc.dominantColor || undefined,
-      palette: metadata?.palette || undefined,
+      palette: rawMeta?.palette || undefined,
       createdAt: doc._createdAt ? doc._createdAt.substring(0, 10) : new Date().toISOString().substring(0, 10),
       _createdAt: doc._createdAt
     };

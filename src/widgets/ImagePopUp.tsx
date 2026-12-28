@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Wallpaper } from '../models/wallpaper_loader';
+import { SanityService } from '../misllaneous/sanity_service';
 import { LiquidGlassButton } from './LiquidGlassButton';
 import { useTheme } from './ThemeContext';
 import {
@@ -14,7 +15,9 @@ import {
   Eye,
   Tag,
   Palette,
-  AlertCircle
+  AlertCircle,
+  Scan,
+  Crop
 } from 'lucide-react';
 
 interface ImagePopUpProps {
@@ -35,25 +38,44 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fitMode, setFitMode] = useState<'contain' | 'cover'>('contain');
+  const [isPreviewLoaded, setIsPreviewLoaded] = useState(false);
   const [loadedResolution, setLoadedResolution] = useState<{ width: number; height: number } | null>(null);
   const previewImgRef = useRef<HTMLImageElement | null>(null);
   const { isDark } = useTheme();
 
   const activePreviewUrl = wallpaper
-    ? (wallpaper.previewUrl || wallpaper.thumbnailUrl)
+    ? SanityService.getOptimalHeroUrl(
+        wallpaper,
+        isFullscreen ? (typeof window !== 'undefined' ? window.innerWidth : 1280) : 760
+      )
     : '';
+  const responsiveSrcSet = wallpaper
+    ? SanityService.buildResponsiveSrcSet(wallpaper, isFullscreen ? 2560 : 1920)
+    : '';
+  const previewSizes = isFullscreen ? '95vw' : '(max-width: 1023px) 94vw, 760px';
+  const ambientBackdropUrl = wallpaper?.lqip || wallpaper?.metadata?.lqip || wallpaper?.thumbnailUrl || '';
+  const isUltrawide = SanityService.isUltrawideWallpaper(wallpaper);
 
   useEffect(() => {
     setLoadedResolution(null);
     setDownloadError(null);
     setDownloadSuccess(false);
+    setFitMode('contain');
+    setIsPreviewLoaded(false);
     const img = previewImgRef.current;
     if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
       setLoadedResolution({ width: img.naturalWidth, height: img.naturalHeight });
+      setIsPreviewLoaded(true);
     }
   }, [activePreviewUrl, wallpaper?._id]);
 
   if (!wallpaper) return null;
+
+  const originalDims = wallpaper.metadata?.dimensions;
+  const aspectRatioLabel = originalDims?.aspectRatio
+    ? `${originalDims.aspectRatio.toFixed(2)}:1`
+    : null;
 
   // Download full-resolution wallpaper exclusively through the rate-limited server proxy
   const handleDownload = async () => {
@@ -118,20 +140,22 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
       <div className="fixed inset-0" onClick={onClose} />
 
       {/* Main Pop-Up Modal Card */}
-      <div className={`relative z-10 w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl backdrop-blur-2xl my-auto transition-colors ${
+      <div className={`relative z-10 w-full ${isFullscreen ? "max-w-7xl" : "max-w-6xl"} rounded-3xl overflow-hidden shadow-2xl backdrop-blur-2xl my-auto transition-colors ${
         isDark
           ? "shadow-[0_0_50px_rgba(0,0,0,0.92)] ring-1 ring-white/12 text-zinc-100"
           : "shadow-[0_0_40px_rgba(244,114,182,0.3)] ring-1 ring-pink-300/40 text-pink-950"
       }`}>
         
-        {/* Target Image Background Layer with Dull Theme Mask */}
+        {/* Cheap Modal Ambient Layer (uses LQIP or 640px thumb only, never preview/hero) */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-          <img
-            src={activePreviewUrl}
-            alt=""
-            aria-hidden="true"
-            className="w-full h-full object-cover scale-110 blur-3xl opacity-35 brightness-75"
-          />
+          {ambientBackdropUrl && (
+            <img
+              src={ambientBackdropUrl}
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover blur-3xl opacity-35 brightness-75"
+            />
+          )}
           <div className={`absolute inset-0 backdrop-blur-2xl ${
             isDark
               ? "bg-[#0c0c0e]/90"
@@ -146,7 +170,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
           <div className={`flex items-center justify-between px-5 py-3.5 ${
             isDark ? "bg-black/45 border-b border-white/8" : "bg-white/50 border-b border-pink-200/40"
           }`}>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className={`text-xs font-mono px-2.5 py-1 rounded-xl font-medium ${
                 isDark
                   ? "bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent-border)]"
@@ -159,6 +183,13 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
               }`}>
                 {wallpaper.category}
               </span>
+              {isUltrawide && (
+                <span className={`text-xs font-mono px-2 py-0.5 rounded-xl ${
+                  isDark ? "bg-zinc-800/80 text-zinc-200 ring-1 ring-white/12" : "bg-white/80 text-pink-900 ring-1 ring-pink-300/50"
+                }`}>
+                  Ultrawide
+                </span>
+              )}
               {wallpaper.featured && (
                 <span className={`text-xs font-mono px-2 py-0.5 rounded-xl flex items-center gap-1 ${
                   isDark ? "bg-zinc-800/80 text-[var(--accent-hex)] ring-1 ring-[var(--accent-border)]" : "bg-amber-50 text-amber-800 ring-1 ring-amber-300/50"
@@ -170,6 +201,19 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => setFitMode((prev) => (prev === 'contain' ? 'cover' : 'contain'))}
+                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                  isDark
+                    ? "bg-[#1a1a1d]/85 text-zinc-300 hover:text-white ring-1 ring-white/10 hover:ring-[var(--accent-border)]"
+                    : "bg-white/80 text-pink-700 hover:text-pink-950 ring-1 ring-pink-200"
+                }`}
+                title={fitMode === 'contain' ? "Switch to fill crop" : "Switch to full frame fit"}
+              >
+                {fitMode === 'contain' ? <Scan className="w-3.5 h-3.5" /> : <Crop className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">{fitMode === 'contain' ? "Fit" : "Fill"}</span>
+              </button>
+
               <button
                 onClick={() => setIsFullscreen(!isFullscreen)}
                 className={`p-2 rounded-xl transition-all cursor-pointer ${
@@ -197,34 +241,60 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
           </div>
 
           {/* Modal Body: Left Preview, Right Details */}
-          <div className={`grid ${isFullscreen ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"} max-h-[80vh] overflow-y-auto custom-scrollbar`}>
+          <div className={`grid ${isFullscreen ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"} max-h-[82vh] overflow-y-auto custom-scrollbar`}>
             
             {/* Wallpaper Preview Area */}
-            <div className={`${isFullscreen ? "col-span-1 min-h-[70vh]" : "lg:col-span-7"} relative bg-black/75 flex items-center justify-center p-4 min-h-[350px] sm:min-h-[450px]`}>
-              <img
-                ref={previewImgRef}
-                src={activePreviewUrl}
-                alt={wallpaper.title}
-                referrerPolicy="no-referrer"
-                draggable={false}
-                onContextMenu={(e) => e.preventDefault()}
-                onLoad={(e) => {
-                  const img = e.currentTarget;
-                  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-                    setLoadedResolution({ width: img.naturalWidth, height: img.naturalHeight });
-                  }
-                }}
-                className="max-h-[65vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl transition-transform duration-300 select-none"
-              />
+            <div className={`${isFullscreen ? "col-span-1 min-h-[70vh]" : "lg:col-span-8"} relative bg-black/80 flex items-center justify-center p-4 min-h-[320px] sm:min-h-[440px]`}>
+              <div
+                className={`relative w-full overflow-hidden rounded-2xl shadow-2xl bg-black/60 flex items-center justify-center ${
+                  isUltrawide ? "aspect-[21/9]" : "aspect-[16/9]"
+                } ${isFullscreen ? "max-h-[72vh]" : "max-h-[65vh]"}`}
+              >
+                {(wallpaper.lqip || wallpaper.metadata?.lqip) && (
+                  <img
+                    src={wallpaper.lqip || wallpaper.metadata?.lqip}
+                    alt=""
+                    aria-hidden="true"
+                    className={`absolute inset-0 w-full h-full blur-xl opacity-80 ${
+                      fitMode === 'cover' ? "object-cover" : "object-contain"
+                    }`}
+                  />
+                )}
+                <img
+                  ref={previewImgRef}
+                  src={activePreviewUrl}
+                  srcSet={responsiveSrcSet || undefined}
+                  sizes={previewSizes}
+                  alt={wallpaper.title}
+                  referrerPolicy="no-referrer"
+                  decoding="async"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                      setLoadedResolution({ width: img.naturalWidth, height: img.naturalHeight });
+                    }
+                    setIsPreviewLoaded(true);
+                  }}
+                  className={`relative z-10 w-full h-full transition-opacity duration-300 select-none ${
+                    isPreviewLoaded ? "opacity-100" : "opacity-0"
+                  } ${
+                    fitMode === 'cover'
+                      ? "object-cover object-center"
+                      : "object-contain"
+                  }`}
+                />
+              </div>
 
               <div
-                className="absolute bottom-4 left-4 flex items-center gap-2 font-mono text-xs bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-xl text-zinc-200 ring-1 ring-white/15"
+                className="absolute bottom-6 left-6 z-20 flex items-center gap-2 font-mono text-xs bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-xl text-zinc-200 ring-1 ring-white/15"
                 title="Original download resolution"
               >
                 <Eye className={`w-3.5 h-3.5 ${isDark ? "text-[var(--accent-hex)]" : "text-pink-300"}`} />
                 <span>
-                  {wallpaper.metadata?.dimensions?.width && wallpaper.metadata?.dimensions?.height
-                    ? `${wallpaper.metadata.dimensions.width} × ${wallpaper.metadata.dimensions.height}`
+                  {originalDims?.width && originalDims?.height
+                    ? `${originalDims.width} × ${originalDims.height}${aspectRatioLabel ? ` · ${aspectRatioLabel}` : ''}`
                     : loadedResolution
                       ? `${loadedResolution.width} × ${loadedResolution.height}`
                       : "Loading resolution..."}
@@ -234,7 +304,7 @@ export const ImagePopUp: React.FC<ImagePopUpProps> = ({
 
             {/* Right Details & Action Panel */}
             {!isFullscreen && (
-              <div className={`lg:col-span-5 p-6 flex flex-col justify-between space-y-6 ${
+              <div className={`lg:col-span-4 p-6 flex flex-col justify-between space-y-6 ${
                 isDark ? "bg-[#121214]/75 lg:border-l border-white/8" : "bg-white/50 lg:border-l border-pink-200/40"
               }`}>
                 
